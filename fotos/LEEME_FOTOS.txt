@@ -1,0 +1,40 @@
+===========================================================
+  CÓMO AGREGAR SUS FOTOS AL JUEGO (NICO & MELLY)
+===========================================================
+
+Solo copia tus fotos dentro de esta carpeta (`fotos/`) usando
+estos nombres exactos (sirve .jpg, .jpeg, .png o .webp):
+
+--- AÑO 1 (2022) ---
+- anio1_playa.jpg      -> Junta en la playa viendo las estrellas
+- anio1_instagram.jpg  -> Noches hablando por Instagram
+- anio1_dominos.jpg    -> Primera cita en Domino's Pizza / pololeo
+- anio1_familia.jpg    -> Casa / papás / salida al mar en familia
+- anio1_navidad.jpg    -> Primera Navidad y Año Nuevo juntos
+
+--- AÑO 2 (2023) ---
+- anio2_fono.jpg       -> Inicio de Fonoaudiología
+- anio2_juntos.jpg     -> Momentos lindos / juntos en las buenas y malas
+- anio2_familia.jpg    -> Salidas con los papás
+- anio2_navidad.jpg    -> Segunda Navidad y Año Nuevo juntos
+
+--- AÑO 3 (2024) ---
+- anio3_bmth.jpg       -> Concierto de Bring Me The Horizon
+- anio3_casas.jpg      -> Yendo a su casa / ella a la tuya
+- anio3_salidas.jpg    -> Salidas del tercer año
+- anio3_navidad.jpg    -> Tercera Navidad y Año Nuevo juntos
+
+--- AÑO 4 (2025) ---
+- anio4_rafting.jpg    -> Rafting en el verano los dos juntos
+- anio4_oasis.jpg      -> Concierto de OASIS
+- anio4_emocion.jpg    -> Otra foto del verano o de OASIS
+- anio4_navidad.jpg    -> Cuarta Navidad juntos
+
+--- AÑO 5 (2026) ---
+- anio5_cabanita.jpg   -> Mudanza / cabañita en Osorno
+- anio5_titulo.jpg     -> Tu titulación con Melly
+- anio5_siempre.jpg    -> Foto linda actual de los dos (casi 5 años)
+- anio5_navidad.jpg    -> Navidad juntos en su hogar
+
+NOTA: No pasa nada si te falta alguna foto. Si un archivo no existe,
+el juego muestra automáticamente una tarjeta linda con su ícono.

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141024" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nico &amp; Melly — Nuestros 5 Años</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE TÍTULO -->
+  <section id="title-screen" class="overlay-screen active" aria-label="Pantalla de inicio">
+    <div class="title-stars" aria-hidden="true"></div>
+    <div class="title-card">
+      <div class="title-badge">🎄 REGALO DE NAVIDAD • 2026 🎄</div>
+      <div class="title-avatars" aria-hidden="true">
+        <canvas id="title-canvas" width="160" height="72"></canvas>
+      </div>
+      <h1 class="game-title">Nuestros 5 Años</h1>
+      <p class="game-subtitle">Una pequeña aventura de Nico para Melly</p>
+      <p class="game-intro">
+        Camina por cinco recuerdos que marcaron nuestra historia:
+        desde las estrellas en la playa y Domino's Pizza, hasta nuestra cabañita en Osorno.
+      </p>
+      <div class="title-actions">
+        <button id="btn-start" class="btn-primary btn-pulse">▶ Comenzar Aventura</button>
+        <button id="btn-continue" class="btn-secondary hidden">↻ Continuar donde quedé</button>
+      </div>
+      <p class="controls-hint">
+        📱 Celular: usa el joystick o toca donde quieras caminar<br />
+        💻 PC: flechas / WASD y Espacio para interactuar
+      </p>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR DEL JUEGO -->
+  <main id="game-wrapper" aria-label="Juego Nuestros 5 Años">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD SUPERIOR -->
+    <header id="hud-top">
+      <div class="hud-left">
+        <div id="hud-year-pill" class="hud-pill year-pill">Año 1 • 2022</div>
+        <div id="hud-map-name" class="hud-map-name">De las Estrellas al Domino's</div>
+      </div>
+      <div class="hud-right">
+        <div id="hud-progress" class="hud-pill progress-pill" title="Recuerdos encontrados en este año">
+          <span class="star-icon">★</span>
+          <span id="hud-count">0/5</span>
+        </div>
+        <button id="btn-album" class="hud-icon-btn" title="Álbum de Recuerdos" aria-label="Abrir Álbum">📸</button>
+        <button id="btn-map-select" class="hud-icon-btn" title="Viajar entre Años" aria-label="Mapa de Años">🗺️</button>
+        <button id="btn-audio" class="hud-icon-btn" title="Música y sonidos" aria-label="Activar o silenciar música">🔊</button>
+      </div>
+    </header>
+
+    <!-- BANNER DE CAPÍTULO (TRANSICIÓN ENTRE MAPAS) -->
+    <div id="chapter-banner" class="hidden" aria-live="polite">
+      <div class="chapter-year" id="chapter-year-text">AÑO 1</div>
+      <div class="chapter-title" id="chapter-title-text">De las Estrellas al Domino's</div>
+      <div class="chapter-sub" id="chapter-sub-text">Encuentra los recuerdos brillantes y habla con Nico</div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+    <!-- BURBUJA FLOTANTE DE INTERACCIÓN -->
+    <div id="interact-hint" class="hidden">
+      <span id="interact-hint-text">Toca ✨ para recordar</span>
+    </div>
+
+    <!-- CONTROLES MÓVILES -->
+    <div id="mobile-controls">
+      <div id="joystick-zone" aria-label="Joystick de movimiento">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+
+      <button id="btn-action" class="action-btn" aria-label="Interactuar">
+        <span class="action-icon">✨</span>
+        <span class="action-label" id="action-label">VER</span>
+      </button>
+    </div>
+
+    <!-- CAJA DE DIÁLOGO ESTILO RPG -->
+    <section id="dialogue-box" class="hidden" aria-live="polite">
+      <div class="dialogue-portrait-wrap">
+        <canvas id="dialogue-portrait" width="56" height="56"></canvas>
+      </div>
+      <div class="dialogue-body">
+        <div class="dialogue-speaker" id="dialogue-speaker">Nico</div>
+        <p class="dialogue-text" id="dialogue-text"></p>
+        <div class="dialogue-next">Toca para continuar ▼</div>
+      </div>
+    </section>
+
+    <!-- CORTINA DE TRANSICIÓN -->
+    <div id="fade-curtain"></div>
+  </main>
+
+  <!-- MODAL POLAROID DE RECUERDO -->
+  <div id="memory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="polaroid-title">
+    <div class="polaroid-card">
+      <div class="polaroid-ribbon" id="polaroid-badge">Año 1 • Recuerdo</div>
+      <div class="polaroid-photo-frame">
+        <img id="polaroid-img" alt="Foto del recuerdo" class="hidden" />
+        <div id="polaroid-placeholder" class="polaroid-placeholder">
+          <div class="placeholder-emoji" id="placeholder-emoji">🍕</div>
+          <div class="placeholder-caption" id="placeholder-caption">Recuerdo desbloqueado</div>
+        </div>
+      </div>
+      <div class="polaroid-content">
+        <div class="polaroid-meta">
+          <span id="polaroid-date" class="polaroid-date">2022</span>
+          <span id="polaroid-location" class="polaroid-location">Osorno</span>
+        </div>
+        <h2 id="polaroid-title" class="polaroid-title">Título del recuerdo</h2>
+        <p id="polaroid-text" class="polaroid-text"></p>
+      </div>
+      <button id="btn-close-memory" class="btn-primary polaroid-btn">Guardar en el corazón ♥</button>
+    </div>
+  </div>
+
+  <!-- MODAL ÁLBUM DE RECUERDOS -->
+  <div id="album-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="album-title">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <div>
+          <h2 id="album-title">📸 Álbum de Nuestros 5 Años</h2>
+          <p id="album-subtitle" class="sheet-sub">0 de 21 recuerdos descubiertos</p>
+        </div>
+        <button id="btn-close-album" class="close-x" aria-label="Cerrar álbum">✕</button>
+      </div>
+      <div id="album-grid" class="album-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL SELECTOR DE AÑOS -->
+  <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="map-modal-title">
+    <div class="sheet-card compact">
+      <div class="sheet-header">
+        <div>
+          <h2 id="map-modal-title">🗺️ Viajar por Nuestros Años</h2>
+          <p class="sheet-sub">Puedes volver a visitar cualquier año que hayas desbloqueado</p>
+        </div>
+        <button id="btn-close-map" class="close-x" aria-label="Cerrar selector de años">✕</button>
+      </div>
+      <div id="map-list" class="map-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CARTA FINAL DE NAVIDAD -->
+  <div id="letter-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+    <div class="letter-card">
+      <div class="letter-wax">🎄</div>
+      <div class="letter-date" id="letter-date">Osorno, 25/12/2026</div>
+      <h2 id="letter-title" class="letter-title">Para mi Melly, en nuestra Navidad juntos</h2>
+      <div id="letter-body" class="letter-body"></div>
+      <div class="letter-signature" id="letter-signature">Con todo mi amor, Nico ♥</div>
+      <div class="letter-actions">
+        <button id="btn-letter-album" class="btn-secondary">📸 Ver Álbum Completo</button>
+        <button id="btn-close-letter" class="btn-primary">Seguir en nuestra cabañita 🏡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS EN ORDEN (funciona tanto en servidor web como abriendo index.html directo) -->
+  <script src="js/historia.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/mapas.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
