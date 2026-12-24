@@ -36,6 +36,26 @@ html, body {
   display: none !important;
 }
 
+.px-icon {
+  display: inline-block;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex-shrink: 0;
+}
+
+.btn-with-icon,
+.title-with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.title-with-icon {
+  justify-content: flex-start;
+}
+
 /* ==================== PANTALLA DE TÍTULO ==================== */
 .overlay-screen {
   position: fixed;
@@ -85,7 +105,9 @@ html, body {
 }
 
 .title-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 6px 12px;
   border-radius: 999px;
   background: rgba(255, 107, 139, 0.18);
@@ -357,6 +379,9 @@ html, body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: rgba(255, 107, 139, 0.92);
   color: #fff;
   padding: 6px 14px;
@@ -617,9 +642,10 @@ html, body {
   color: #fff6ea;
 }
 
-.placeholder-emoji {
-  font-size: 3.1rem;
-  margin-bottom: 6px;
+.placeholder-icon {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
 .placeholder-caption {
@@ -744,8 +770,9 @@ html, body {
 }
 
 .album-emoji {
-  font-size: 1.7rem;
-  margin-bottom: 4px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
 }
 
 .album-year {

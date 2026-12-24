@@ -1,6 +1,6 @@
 /**
- * Dibujador Pixel Art procedural para Melly, Nico, retratos y objetos de cada año.
- * Todo se dibuja nítidamente sobre el canvas a 32x32 píxeles por tile.
+ * Dibujador Pixel Art 16-bit (estilo Stardew Valley / SNES) para Melly, Nico,
+ * edificios, árboles, faroles, portales y recuerdos con íconos 100% pixel art (sin emojis).
  */
 window.Sprites = (function () {
   function px(ctx, x, y, w, h, color) {
@@ -9,13 +9,8 @@ window.Sprites = (function () {
   }
 
   /**
-   * Dibuja a Melly: pelo largo negro con chasquilla (bangs), polerón rosado/vino acogedor.
-   * @param {CanvasRenderingContext2D} ctx
-   * @param {number} x - centro X en píxeles de mundo
-   * @param {number} y - base de los pies Y en píxeles de mundo
-   * @param {string} dir - 'down' | 'up' | 'left' | 'right'
-   * @param {number} walkFrame - 0..3
-   * @param {number} scale - escala (1 en mapa, >1 en título)
+   * Dibuja a Melly: contorno oscuro 16-bit, pelo largo negro con brillo índigo y chasquilla,
+   * polerón rosado con capucha/cordones y zapatillas claras.
    */
   function drawMelly(ctx, x, y, dir = 'down', walkFrame = 0, scale = 1) {
     ctx.save();
@@ -25,97 +20,112 @@ window.Sprites = (function () {
     const bob = walkFrame % 2 === 1 ? -1 : 0;
     const stepL = walkFrame === 1 ? -2 : walkFrame === 3 ? 2 : 0;
     const stepR = -stepL;
+    const outline = '#1b1226';
 
-    // Sombra en el suelo
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    // Sombra suave en el suelo
+    ctx.fillStyle = 'rgba(12, 8, 22, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 9, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 1, 10, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pelo largo trasero (visible desde todos los ángulos)
+    // Pelo largo trasero (contorno + relleno + brillo)
     if (dir === 'down') {
-      px(ctx, -9, -25 + bob, 18, 17, '#15121d');
-      px(ctx, -10, -22 + bob, 20, 12, '#1d1828');
-      px(ctx, -8, -10 + bob, 4, 4, '#15121d');
-      px(ctx, 4, -10 + bob, 4, 4, '#15121d');
+      px(ctx, -10, -26 + bob, 20, 19, outline);
+      px(ctx, -9, -25 + bob, 18, 17, '#191424');
+      px(ctx, -8, -12 + bob, 4, 5, '#251e36');
+      px(ctx, 4, -12 + bob, 4, 5, '#251e36');
     } else if (dir === 'left') {
-      px(ctx, -4, -25 + bob, 13, 18, '#15121d');
-      px(ctx, 2, -16 + bob, 7, 10, '#1f1a2b');
+      px(ctx, -5, -26 + bob, 15, 20, outline);
+      px(ctx, -4, -25 + bob, 13, 18, '#191424');
+      px(ctx, 2, -19 + bob, 6, 11, '#261f38');
     } else if (dir === 'right') {
-      px(ctx, -9, -25 + bob, 13, 18, '#15121d');
-      px(ctx, -9, -16 + bob, 7, 10, '#1f1a2b');
+      px(ctx, -10, -26 + bob, 15, 20, outline);
+      px(ctx, -9, -25 + bob, 13, 18, '#191424');
+      px(ctx, -8, -19 + bob, 6, 11, '#261f38');
     }
 
-    // Piernas y zapatillas
-    px(ctx, -5, -7 + Math.min(0, stepL), 4, 6, '#363d5c');
-    px(ctx, 1, -7 + Math.min(0, stepR), 4, 6, '#363d5c');
-    px(ctx, -5, -2 + Math.min(0, stepL), 4, 2, '#f5eef6');
-    px(ctx, 1, -2 + Math.min(0, stepR), 4, 2, '#f5eef6');
+    // Piernas (jeans oscuros) y zapatillas con contorno
+    px(ctx, -6, -8 + Math.min(0, stepL), 6, 8, outline);
+    px(ctx, 0, -8 + Math.min(0, stepR), 6, 8, outline);
+    px(ctx, -5, -7 + Math.min(0, stepL), 4, 5, '#353e5e');
+    px(ctx, 1, -7 + Math.min(0, stepR), 4, 5, '#353e5e');
+    px(ctx, -5, -2 + Math.min(0, stepL), 4, 2, '#f8f2fa');
+    px(ctx, 1, -2 + Math.min(0, stepR), 4, 2, '#f8f2fa');
 
-    // Polerón rosado / frambuesa lindo
-    px(ctx, -7, -16 + bob, 14, 10, '#e85d88');
-    px(ctx, -6, -15 + bob, 12, 8, '#f47ca0');
-    // Cuellito / corazoncito en el polerón
-    px(ctx, -2, -13 + bob, 4, 2, '#ffd6e2');
-    // Brazos
-    px(ctx, -9, -15 + bob + Math.round(stepR * 0.4), 3, 7, '#e85d88');
-    px(ctx, 6, -15 + bob + Math.round(stepL * 0.4), 3, 7, '#e85d88');
-    px(ctx, -9, -9 + bob + Math.round(stepR * 0.4), 3, 2, '#f7cdb4');
-    px(ctx, 6, -9 + bob + Math.round(stepL * 0.4), 3, 2, '#f7cdb4');
+    // Polerón rosado sombreado con contorno
+    px(ctx, -8, -17 + bob, 16, 11, outline);
+    px(ctx, -7, -16 + bob, 14, 9, '#d94d78');
+    px(ctx, -6, -16 + bob, 12, 7, '#f27298');
+    px(ctx, -5, -15 + bob, 10, 2, '#ff9bb8'); // luz hombro
+    // Cordones blancos del polerón
+    px(ctx, -2, -15 + bob, 1, 4, '#fff2f6');
+    px(ctx, 1, -15 + bob, 1, 4, '#fff2f6');
+    // Brazos animados
+    px(ctx, -10, -16 + bob + Math.round(stepR * 0.4), 4, 9, outline);
+    px(ctx, 6, -16 + bob + Math.round(stepL * 0.4), 4, 9, outline);
+    px(ctx, -9, -15 + bob + Math.round(stepR * 0.4), 2, 6, '#e65b86');
+    px(ctx, 7, -15 + bob + Math.round(stepL * 0.4), 2, 6, '#e65b86');
+    px(ctx, -9, -9 + bob + Math.round(stepR * 0.4), 2, 2, '#f9d2ba');
+    px(ctx, 7, -9 + bob + Math.round(stepL * 0.4), 2, 2, '#f9d2ba');
 
-    // Cabeza
-    px(ctx, -7, -28 + bob, 14, 12, '#f7cdb4');
+    // Cabeza con contorno
+    px(ctx, -8, -29 + bob, 16, 13, outline);
+    px(ctx, -7, -28 + bob, 14, 11, '#f9d2ba');
+    px(ctx, -6, -18 + bob, 12, 1, '#e8b599'); // sombra mentón
 
     if (dir === 'up') {
-      // Espalda: todo el pelo largo negro cae sobre la espalda
-      px(ctx, -9, -30 + bob, 18, 22, '#15121d');
-      px(ctx, -7, -29 + bob, 14, 18, '#231d32');
-      px(ctx, -5, -27 + bob, 3, 12, '#312945'); // brillo sutil
+      px(ctx, -10, -31 + bob, 20, 24, outline);
+      px(ctx, -9, -30 + bob, 18, 22, '#181322');
+      px(ctx, -7, -29 + bob, 14, 18, '#251e36');
+      px(ctx, -5, -27 + bob, 3, 10, '#3a3054'); // brillo pelo negro
+      px(ctx, 2, -26 + bob, 2, 8, '#3a3054');
     } else if (dir === 'down') {
-      // Ojos tiernos + rubor
-      px(ctx, -4, -21 + bob, 2, 3, '#1e1626');
-      px(ctx, 2, -21 + bob, 2, 3, '#1e1626');
-      px(ctx, -4, -21 + bob, 1, 1, '#ffffff');
-      px(ctx, 2, -21 + bob, 1, 1, '#ffffff');
+      // Ojos expresivos + rubor + sonrisa
+      px(ctx, -4, -22 + bob, 2, 3, '#1e1428');
+      px(ctx, 2, -22 + bob, 2, 3, '#1e1428');
+      px(ctx, -4, -22 + bob, 1, 1, '#ffffff');
+      px(ctx, 2, -22 + bob, 1, 1, '#ffffff');
       px(ctx, -6, -19 + bob, 2, 1, '#ff9aa8');
       px(ctx, 4, -19 + bob, 2, 1, '#ff9aa8');
-      // Sonrisita
-      px(ctx, -1, -18 + bob, 2, 1, '#c96f7c');
+      px(ctx, -1, -19 + bob, 2, 1, '#c96b78');
 
-      // Pelo arriba + CHASQUILLA (bangs) negra bien marcada
-      px(ctx, -8, -30 + bob, 16, 6, '#15121d');
-      px(ctx, -7, -29 + bob, 14, 4, '#221c30');
-      // Mechones de chasquilla sobre la frente
-      px(ctx, -6, -25 + bob, 12, 3, '#15121d');
-      px(ctx, -5, -23 + bob, 2, 1, '#15121d');
-      px(ctx, -1, -23 + bob, 3, 1, '#15121d');
-      px(ctx, 3, -23 + bob, 2, 1, '#15121d');
-      // Mechones laterales largos cayendo al frente
-      px(ctx, -8, -25 + bob, 2, 13, '#15121d');
-      px(ctx, 6, -25 + bob, 2, 13, '#15121d');
+      // Pelo superior + CHASQUILLA negra bien definida
+      px(ctx, -9, -31 + bob, 18, 7, outline);
+      px(ctx, -8, -30 + bob, 16, 5, '#191424');
+      px(ctx, -6, -29 + bob, 12, 2, '#352c4d'); // brillo corona
+      // Chasquilla con mechones
+      px(ctx, -6, -26 + bob, 12, 3, '#191424');
+      px(ctx, -5, -23 + bob, 2, 1, '#191424');
+      px(ctx, -1, -23 + bob, 3, 1, '#191424');
+      px(ctx, 3, -23 + bob, 2, 1, '#191424');
+      // Mechones laterales largos
+      px(ctx, -8, -25 + bob, 2, 13, '#191424');
+      px(ctx, 6, -25 + bob, 2, 13, '#191424');
     } else if (dir === 'left') {
-      px(ctx, -5, -21 + bob, 2, 3, '#1e1626');
-      px(ctx, -5, -21 + bob, 1, 1, '#ffffff');
+      px(ctx, -5, -22 + bob, 2, 3, '#1e1428');
+      px(ctx, -5, -22 + bob, 1, 1, '#ffffff');
       px(ctx, -6, -19 + bob, 2, 1, '#ff9aa8');
-      // Pelo + chasquilla de perfil izquierdo
-      px(ctx, -8, -30 + bob, 16, 6, '#15121d');
-      px(ctx, -8, -25 + bob, 5, 3, '#15121d'); // chasquilla
-      px(ctx, -1, -26 + bob, 9, 17, '#1b1627');
+      px(ctx, -9, -31 + bob, 18, 7, outline);
+      px(ctx, -8, -30 + bob, 16, 5, '#191424');
+      px(ctx, -5, -29 + bob, 9, 2, '#352c4d');
+      px(ctx, -8, -26 + bob, 5, 3, '#191424'); // chasquilla perfil
+      px(ctx, -1, -26 + bob, 9, 17, '#1d172a');
     } else if (dir === 'right') {
-      px(ctx, 3, -21 + bob, 2, 3, '#1e1626');
-      px(ctx, 4, -21 + bob, 1, 1, '#ffffff');
+      px(ctx, 3, -22 + bob, 2, 3, '#1e1428');
+      px(ctx, 4, -22 + bob, 1, 1, '#ffffff');
       px(ctx, 4, -19 + bob, 2, 1, '#ff9aa8');
-      // Pelo + chasquilla de perfil derecho
-      px(ctx, -8, -30 + bob, 16, 6, '#15121d');
-      px(ctx, 3, -25 + bob, 5, 3, '#15121d'); // chasquilla
-      px(ctx, -8, -26 + bob, 9, 17, '#1b1627');
+      px(ctx, -9, -31 + bob, 18, 7, outline);
+      px(ctx, -8, -30 + bob, 16, 5, '#191424');
+      px(ctx, -4, -29 + bob, 9, 2, '#352c4d');
+      px(ctx, 3, -26 + bob, 5, 3, '#191424'); // chasquilla perfil
+      px(ctx, -8, -26 + bob, 9, 17, '#1d172a');
     }
 
     ctx.restore();
   }
 
   /**
-   * Dibuja a Nico: pelo corto castaño con MULLET, chaqueta casual azul petróleo/oscura.
+   * Dibuja a Nico: pelo corto castaño con MULLET bien marcado, chaqueta azul petróleo y polera blanca.
    */
   function drawNico(ctx, x, y, dir = 'down', animTick = 0, scale = 1) {
     ctx.save();
@@ -123,516 +133,821 @@ window.Sprites = (function () {
     ctx.scale(scale, scale);
 
     const bob = Math.sin(animTick * 0.07) > 0.5 ? -1 : 0;
+    const outline = '#1b1226';
 
-    // Sombra
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    // Sombra suave
+    ctx.fillStyle = 'rgba(12, 8, 22, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 9, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 1, 10, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Parte trasera del MULLET castaño (asomando por detrás del cuello/orejas!)
+    // Parte trasera del MULLET castaño
     if (dir === 'down') {
-      px(ctx, -8, -22 + bob, 16, 9, '#5c3b24');
-      px(ctx, -9, -18 + bob, 3, 5, '#4b2f1c');
-      px(ctx, 6, -18 + bob, 3, 5, '#4b2f1c');
+      px(ctx, -9, -23 + bob, 18, 11, outline);
+      px(ctx, -8, -22 + bob, 16, 9, '#5e3c23');
+      px(ctx, -9, -18 + bob, 3, 5, '#4c2f1a');
+      px(ctx, 6, -18 + bob, 3, 5, '#4c2f1a');
     } else if (dir === 'left') {
-      // Mullet cayendo bien notorio atrás hacia la derecha
-      px(ctx, 2, -24 + bob, 7, 12, '#5c3b24');
-      px(ctx, 5, -15 + bob, 5, 4, '#4b2f1c');
+      px(ctx, 1, -25 + bob, 9, 14, outline);
+      px(ctx, 2, -24 + bob, 7, 12, '#5e3c23');
+      px(ctx, 5, -15 + bob, 5, 4, '#4c2f1a');
     } else if (dir === 'right') {
-      // Mullet cayendo atrás hacia la izquierda
-      px(ctx, -9, -24 + bob, 7, 12, '#5c3b24');
-      px(ctx, -10, -15 + bob, 5, 4, '#4b2f1c');
+      px(ctx, -10, -25 + bob, 9, 14, outline);
+      px(ctx, -9, -24 + bob, 7, 12, '#5e3c23');
+      px(ctx, -10, -15 + bob, 5, 4, '#4c2f1a');
     }
 
-    // Piernas (jeans oscuros + zapatillas)
-    px(ctx, -5, -7, 4, 6, '#2b3347');
-    px(ctx, 1, -7, 4, 6, '#2b3347');
-    px(ctx, -5, -2, 4, 2, '#d8dde8');
-    px(ctx, 1, -2, 4, 2, '#d8dde8');
+    // Piernas y zapatillas
+    px(ctx, -6, -8, 6, 8, outline);
+    px(ctx, 0, -8, 6, 8, outline);
+    px(ctx, -5, -7, 4, 5, '#2b344a');
+    px(ctx, 1, -7, 4, 5, '#2b344a');
+    px(ctx, -5, -2, 4, 2, '#e2e8f0');
+    px(ctx, 1, -2, 4, 2, '#e2e8f0');
 
-    // Chaqueta/polerón azul petróleo + polera blanca
-    px(ctx, -7, -17 + bob, 14, 11, '#2d5c78');
-    px(ctx, -2, -16 + bob, 4, 9, '#e9eef4');
-    px(ctx, -9, -16 + bob, 3, 8, '#244b63');
-    px(ctx, 6, -16 + bob, 3, 8, '#244b63');
-    px(ctx, -9, -9 + bob, 3, 2, '#f2c2a2');
-    px(ctx, 6, -9 + bob, 3, 2, '#f2c2a2');
+    // Chaqueta azul petróleo + polera blanca
+    px(ctx, -8, -18 + bob, 16, 12, outline);
+    px(ctx, -7, -17 + bob, 14, 10, '#275470');
+    px(ctx, -6, -17 + bob, 12, 3, '#387094'); // brillo hombro
+    px(ctx, -2, -17 + bob, 4, 9, '#f1f5f9'); // polera
+    px(ctx, -10, -17 + bob, 4, 10, outline);
+    px(ctx, 6, -17 + bob, 4, 10, outline);
+    px(ctx, -9, -16 + bob, 2, 7, '#224961');
+    px(ctx, 7, -16 + bob, 2, 7, '#224961');
+    px(ctx, -9, -9 + bob, 2, 2, '#f4c7a7');
+    px(ctx, 7, -9 + bob, 2, 2, '#f4c7a7');
 
     // Cabeza
-    px(ctx, -7, -29 + bob, 14, 12, '#f2c2a2');
+    px(ctx, -8, -30 + bob, 16, 13, outline);
+    px(ctx, -7, -29 + bob, 14, 11, '#f4c7a7');
+    px(ctx, -6, -19 + bob, 12, 1, '#dfa886');
 
     if (dir === 'up') {
-      // Vista trasera del mullet castaño (cortito arriba y más larguito en la nuca)
-      px(ctx, -7, -31 + bob, 14, 9, '#6c462b');
-      px(ctx, -8, -22 + bob, 16, 8, '#5c3b24');
-      px(ctx, -6, -15 + bob, 12, 3, '#4b2f1c');
+      px(ctx, -9, -32 + bob, 18, 19, outline);
+      px(ctx, -7, -31 + bob, 14, 9, '#734b2e');
+      px(ctx, -5, -30 + bob, 10, 3, '#8c5d3b');
+      px(ctx, -8, -22 + bob, 16, 8, '#5e3c23');
+      px(ctx, -6, -15 + bob, 12, 3, '#4c2f1a');
     } else if (dir === 'down') {
-      // Ojos + sonrisa cálida
-      px(ctx, -4, -22 + bob, 2, 3, '#1c1824');
-      px(ctx, 2, -22 + bob, 2, 3, '#1c1824');
-      px(ctx, -4, -22 + bob, 1, 1, '#ffffff');
-      px(ctx, 2, -22 + bob, 1, 1, '#ffffff');
-      px(ctx, -2, -19 + bob, 4, 1, '#b96d5e');
+      px(ctx, -4, -23 + bob, 2, 3, '#1c1824');
+      px(ctx, 2, -23 + bob, 2, 3, '#1c1824');
+      px(ctx, -4, -23 + bob, 1, 1, '#ffffff');
+      px(ctx, 2, -23 + bob, 1, 1, '#ffffff');
+      px(ctx, -2, -20 + bob, 4, 1, '#b56a5b');
 
-      // Pelo corto castaño arriba con flequillo desenfadado + laterales cortos (estilo mullet)
-      px(ctx, -7, -31 + bob, 14, 6, '#6c462b');
-      px(ctx, -5, -30 + bob, 10, 3, '#805535'); // brillo castaño
-      px(ctx, -6, -26 + bob, 4, 2, '#5c3b24');
-      px(ctx, 2, -26 + bob, 4, 2, '#5c3b24');
+      // Pelo corto castaño arriba con flequillo texturizado
+      px(ctx, -8, -32 + bob, 16, 7, outline);
+      px(ctx, -7, -31 + bob, 14, 5, '#6e472c');
+      px(ctx, -5, -30 + bob, 10, 2, '#8d5f3d'); // brillo castaño
+      px(ctx, -6, -27 + bob, 4, 2, '#5e3c23');
+      px(ctx, 2, -27 + bob, 4, 2, '#5e3c23');
     } else if (dir === 'left') {
-      px(ctx, -5, -22 + bob, 2, 3, '#1c1824');
-      px(ctx, -5, -22 + bob, 1, 1, '#ffffff');
-      px(ctx, -7, -31 + bob, 14, 6, '#6c462b');
-      px(ctx, -7, -26 + bob, 4, 2, '#5c3b24');
+      px(ctx, -5, -23 + bob, 2, 3, '#1c1824');
+      px(ctx, -5, -23 + bob, 1, 1, '#ffffff');
+      px(ctx, -8, -32 + bob, 16, 7, outline);
+      px(ctx, -7, -31 + bob, 14, 5, '#6e472c');
+      px(ctx, -5, -30 + bob, 8, 2, '#8d5f3d');
+      px(ctx, -7, -27 + bob, 4, 2, '#5e3c23');
     } else if (dir === 'right') {
-      px(ctx, 3, -22 + bob, 2, 3, '#1c1824');
-      px(ctx, 4, -22 + bob, 1, 1, '#ffffff');
-      px(ctx, -7, -31 + bob, 14, 6, '#6c462b');
-      px(ctx, 3, -26 + bob, 4, 2, '#5c3b24');
+      px(ctx, 3, -23 + bob, 2, 3, '#1c1824');
+      px(ctx, 4, -23 + bob, 1, 1, '#ffffff');
+      px(ctx, -8, -32 + bob, 16, 7, outline);
+      px(ctx, -7, -31 + bob, 14, 5, '#6e472c');
+      px(ctx, -3, -30 + bob, 8, 2, '#8d5f3d');
+      px(ctx, 3, -27 + bob, 4, 2, '#5e3c23');
     }
 
     ctx.restore();
   }
 
-  /**
-   * Dibuja un retrato en el canvas de diálogo (56x56).
-   */
   function drawPortrait(canvas, who) {
     const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Fondo cálido
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
     if (who === 'Nico') {
-      grad.addColorStop(0, '#2a4365');
-      grad.addColorStop(1, '#1a243d');
+      grad.addColorStop(0, '#2a4a6e');
+      grad.addColorStop(1, '#18243d');
     } else {
-      grad.addColorStop(0, '#6b2949');
-      grad.addColorStop(1, '#36182c');
+      grad.addColorStop(0, '#73294d');
+      grad.addColorStop(1, '#36162b');
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Estrellitas pixel art sutiles en el fondo del retrato
+    px(ctx, 6, 8, 2, 2, 'rgba(255,240,180,0.5)');
+    px(ctx, 46, 12, 2, 2, 'rgba(255,240,180,0.5)');
 
     if (who === 'Nico') {
-      drawNico(ctx, 28, 62, 'down', 0, 1.8);
+      drawNico(ctx, 28, 63, 'down', 0, 1.8);
     } else {
-      drawMelly(ctx, 28, 62, 'down', 0, 1.8);
+      drawMelly(ctx, 28, 63, 'down', 0, 1.8);
     }
   }
 
-  /**
-   * Dibuja los dos personajes en la pantalla de título con un corazón flotando.
-   */
   function drawTitleAvatars(canvas, tick) {
     const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawMelly(ctx, 54, 62, 'right', Math.floor(tick / 18) % 2, 1.85);
-    drawNico(ctx, 106, 62, 'left', tick, 1.85);
+    drawMelly(ctx, 52, 62, 'right', Math.floor(tick / 18) % 2, 1.85);
+    drawNico(ctx, 108, 62, 'left', tick, 1.85);
 
-    // Corazón flotando entre los dos
-    const hy = 18 + Math.sin(tick * 0.09) * 3;
-    ctx.fillStyle = '#ff6b8b';
-    px(ctx, 76, hy, 3, 3, '#ff6b8b');
-    px(ctx, 81, hy, 3, 3, '#ff6b8b');
-    px(ctx, 75, hy + 2, 10, 4, '#ff6b8b');
-    px(ctx, 77, hy + 6, 6, 2, '#ff6b8b');
-    px(ctx, 79, hy + 8, 2, 2, '#ff6b8b');
-    px(ctx, 77, hy + 2, 2, 2, '#ffc2d1');
+    const hy = 22 + Math.sin(tick * 0.09) * 3;
+    window.PixelIcons.drawOnCanvas(ctx, 'heart', 80, hy, 1.5);
   }
 
   /**
-   * Dibuja un punto de recuerdo brillante (corazón/estrella flotante).
+   * Punto de recuerdo brillante: medallón pixel art + ícono 12x12 pixel art (cero emojis).
    */
-  function drawMemoryOrb(ctx, x, y, tick, collected, emoji) {
-    const floatY = Math.sin(tick * 0.08 + x) * 3.5;
+  function drawMemoryOrb(ctx, x, y, tick, collected, iconKey) {
+    const floatY = Math.sin(tick * 0.08 + x * 0.05) * 3;
+    const cy = Math.round(y - 9 + floatY);
 
-    // Halo en el suelo
     ctx.save();
-    ctx.fillStyle = collected ? 'rgba(122, 229, 130, 0.22)' : 'rgba(255, 209, 102, 0.32)';
+    // Sombra/halo en el suelo
+    ctx.fillStyle = collected ? 'rgba(122, 229, 130, 0.24)' : 'rgba(255, 209, 102, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(x, y + 6, 13 + Math.sin(tick * 0.1) * 2, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 6, 13 + Math.sin(tick * 0.1) * 1.5, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brillo pulsante
-    const r = collected ? 10 : 12 + Math.sin(tick * 0.12) * 1.8;
-    const grad = ctx.createRadialGradient(x, y - 6 + floatY, 2, x, y - 6 + floatY, r + 6);
+    // Resplandor radial cálido
+    const grad = ctx.createRadialGradient(x, cy, 3, x, cy, 20);
     if (collected) {
-      grad.addColorStop(0, 'rgba(155, 255, 175, 0.85)');
+      grad.addColorStop(0, 'rgba(140, 245, 165, 0.55)');
       grad.addColorStop(1, 'rgba(122, 229, 130, 0)');
     } else {
-      grad.addColorStop(0, 'rgba(255, 232, 145, 0.95)');
-      grad.addColorStop(0.55, 'rgba(255, 118, 152, 0.55)');
-      grad.addColorStop(1, 'rgba(255, 118, 152, 0)');
+      grad.addColorStop(0, 'rgba(255, 232, 135, 0.75)');
+      grad.addColorStop(0.55, 'rgba(255, 112, 148, 0.35)');
+      grad.addColorStop(1, 'rgba(255, 112, 148, 0)');
     }
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(x, y - 6 + floatY, r + 6, 0, Math.PI * 2);
+    ctx.arc(x, cy, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ícono del recuerdo
-    ctx.font = '18px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(emoji || '★', x, y - 6 + floatY);
+    // Medallón pixel art octogonal
+    const borderCol = collected ? '#7ae582' : '#ffd166';
+    const bgCol = collected ? '#1c3b2c' : '#25173d';
+    px(ctx, x - 11, cy - 11, 22, 22, '#160f24');
+    px(ctx, x - 10, cy - 10, 20, 20, borderCol);
+    px(ctx, x - 8, cy - 8, 16, 16, bgCol);
 
-    // Mini check si ya fue descubierto
-    if (collected) {
-      px(ctx, x + 6, y - 18 + floatY, 9, 9, '#239b56');
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 8px sans-serif';
-      ctx.fillText('✓', x + 10.5, y - 13 + floatY);
+    // Ícono pixel art dentro del medallón
+    window.PixelIcons.drawOnCanvas(ctx, iconKey || 'star', x, cy, 1.25);
+
+    // Chispitas pixel art orbitando si aún no se recolecta
+    if (!collected) {
+      const sp = Math.floor(tick / 12) % 4;
+      const sx = sp % 2 === 0 ? x - 14 : x + 12;
+      const sy = sp < 2 ? cy - 13 : cy + 9;
+      px(ctx, sx, sy, 2, 2, '#fff7cc');
+    } else {
+      // Badge verde pixel art con check
+      px(ctx, x + 5, cy - 14, 10, 10, '#160f24');
+      px(ctx, x + 6, cy - 13, 8, 8, '#239b56');
+      px(ctx, x + 7, cy - 9, 2, 2, '#ffffff');
+      px(ctx, x + 9, cy - 8, 1, 2, '#ffffff');
+      px(ctx, x + 10, cy - 10, 2, 2, '#ffffff');
+      px(ctx, x + 11, cy - 12, 2, 2, '#ffffff');
     }
+
     ctx.restore();
   }
 
   /**
-   * Dibuja el portal hacia el siguiente año.
+   * Portal pixel art con columnas, vórtice animado y candado pixel art (sin emojis).
    */
   function drawPortal(ctx, x, y, tick, unlocked, targetYear) {
     ctx.save();
-    // Base del arco
-    px(ctx, x - 18, y - 30, 36, 36, unlocked ? '#ffd166' : '#524968');
-    px(ctx, x - 14, y - 26, 28, 32, unlocked ? '#241445' : '#262036');
+    // Sombra base
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 6, 22, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Arco exterior con contorno y relieve
+    px(ctx, x - 20, y - 34, 40, 40, '#171026');
+    px(ctx, x - 18, y - 32, 36, 36, unlocked ? '#d9a441' : '#4a425e');
+    px(ctx, x - 16, y - 30, 32, 34, unlocked ? '#ffd166' : '#655c7d');
+    px(ctx, x - 13, y - 27, 26, 31, unlocked ? '#1e1038' : '#241e33');
 
     if (unlocked) {
-      // Remolino brillante
-      const pulse = 0.65 + Math.sin(tick * 0.12) * 0.35;
-      const grad = ctx.createRadialGradient(x, y - 10, 2, x, y - 10, 16);
-      grad.addColorStop(0, `rgba(255, 250, 200, ${pulse})`);
-      grad.addColorStop(0.5, 'rgba(255, 115, 155, 0.85)');
-      grad.addColorStop(1, 'rgba(105, 65, 210, 0.25)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(x - 13, y - 25, 26, 30);
+      // Vórtice pixel art por anillos
+      const phase = Math.floor(tick / 6) % 3;
+      const cols = ['#7b2cbf', '#ff6b8b', '#ffd166'];
+      px(ctx, x - 11, y - 25, 22, 27, cols[phase % 3]);
+      px(ctx, x - 8, y - 21, 16, 19, cols[(phase + 1) % 3]);
+      px(ctx, x - 4, y - 16, 8, 10, '#fff7cc');
 
-      // Etiqueta flotante
-      ctx.fillStyle = '#fff5cc';
-      ctx.font = 'bold 9px Fredoka, sans-serif';
+      // Cartelito pixel art encima
+      const tagY = Math.round(y - 48 + Math.sin(tick * 0.1) * 2);
+      px(ctx, x - 26, tagY, 52, 13, '#171026');
+      px(ctx, x - 25, tagY + 1, 50, 11, '#2b1b4a');
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 8px Fredoka, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`AÑO ${targetYear} →`, x, y - 34 + Math.sin(tick * 0.1) * 2);
+      ctx.fillText(`ANO ${targetYear} >`, x, tagY + 9);
     } else {
-      ctx.fillStyle = '#b4a8cc';
-      ctx.font = '13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🔒', x, y - 7);
+      window.PixelIcons.drawOnCanvas(ctx, 'lock', x, y - 12, 1.35);
     }
     ctx.restore();
   }
 
   /**
-   * Dibuja un árbol de pino o árbol de Navidad con luces parpadeando.
+   * Farol cálido pixel art con halo de luz nocturna.
    */
-  function drawTree(ctx, x, y, type, tick) {
-    // Sombra
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  function drawLamp(ctx, x, y, tick) {
+    ctx.save();
+    const flicker = 0.24 + Math.sin(tick * 0.11 + x) * 0.04;
+    const glow = ctx.createRadialGradient(x, y - 24, 3, x, y - 24, 48);
+    glow.addColorStop(0, `rgba(255, 220, 120, ${flicker + 0.18})`);
+    glow.addColorStop(0.5, `rgba(255, 190, 90, ${flicker})`);
+    glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
+    ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.ellipse(x, y + 6, 14, 5, 0, 0, Math.PI * 2);
+    ctx.arc(x, y - 24, 48, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tronco
-    px(ctx, x - 4, y - 4, 8, 10, '#6b4226');
-
-    const c1 = type === 'snow' ? '#1e5b4f' : type === 'autumn' ? '#b85332' : '#1f6a44';
-    const c2 = type === 'snow' ? '#2c7a69' : type === 'autumn' ? '#d97a38' : '#2d8a57';
-
-    // Capas de hojas
-    px(ctx, x - 14, y - 14, 28, 11, c1);
-    px(ctx, x - 11, y - 24, 22, 11, c2);
-    px(ctx, x - 7, y - 33, 14, 10, c1);
-    px(ctx, x - 3, y - 38, 6, 6, c2);
-
-    if (type === 'snow') {
-      px(ctx, x - 11, y - 15, 22, 3, '#eef6ff');
-      px(ctx, x - 8, y - 25, 16, 3, '#eef6ff');
-      px(ctx, x - 4, y - 34, 8, 3, '#ffffff');
-    }
-
-    if (type === 'christmas') {
-      // Estrella dorada arriba
-      const starGlow = Math.sin(tick * 0.14) > 0 ? '#fff28c' : '#ffd166';
-      px(ctx, x - 3, y - 44, 6, 6, starGlow);
-      px(ctx, x - 5, y - 42, 10, 2, starGlow);
-      // Lucecitas de colores parpadeantes
-      const colors = ['#ff5c8a', '#ffd166', '#5ce1e6', '#8aff80'];
-      const pts = [
-        [-8, -10], [5, -11], [-2, -16],
-        [-6, -21], [4, -22], [0, -29]
-      ];
-      pts.forEach((p, idx) => {
-        const col = colors[(idx + Math.floor(tick / 18)) % colors.length];
-        px(ctx, x + p[0], y + p[1], 3, 3, col);
-      });
-      // Regalitos abajo
-      px(ctx, x - 14, y + 1, 8, 7, '#e63946');
-      px(ctx, x - 11, y + 1, 2, 7, '#ffd166');
-      px(ctx, x + 6, y + 2, 8, 6, '#3a86ff');
-      px(ctx, x + 9, y + 2, 2, 6, '#ffffff');
-    }
+    // Poste
+    px(ctx, x - 3, y - 2, 6, 4, '#242938');
+    px(ctx, x - 1, y - 26, 3, 25, '#3b4259');
+    px(ctx, x - 4, y - 31, 9, 7, '#1b1f2b');
+    px(ctx, x - 3, y - 30, 7, 5, '#ffe588');
+    px(ctx, x - 2, y - 29, 5, 3, '#fff9db');
+    px(ctx, x - 5, y - 33, 11, 2, '#242938');
+    ctx.restore();
   }
 
   /**
-   * Dibuja edificios / escenarios icónicos de cada mapa.
+   * Árboles 16-bit detallados (pino, otoño, nevado, Navidad/celebración).
+   */
+  function drawTree(ctx, x, y, type, tick) {
+    ctx.save();
+    // Sombra proyectada
+    ctx.fillStyle = 'rgba(10, 8, 20, 0.30)';
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 6, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tronco con corteza sombreada
+    px(ctx, x - 5, y - 5, 10, 12, '#1b1226');
+    px(ctx, x - 4, y - 4, 8, 10, '#6e4226');
+    px(ctx, x - 3, y - 4, 3, 9, '#8a5534');
+
+    const palettes = {
+      pine:      ['#154c33', '#1e6b47', '#2f8f5e'],
+      snow:      ['#174a42', '#21695c', '#338a78'],
+      autumn:    ['#8f3822', '#bf532c', '#e68c3a'],
+      christmas: ['#144c32', '#1f7049', '#2f9662']
+    };
+    const pal = palettes[type] || palettes.pine;
+
+    // 4 capas con contorno oscuro y luces pixel art
+    const layers = [
+      [-16, -15, 32, 11],
+      [-13, -25, 26, 11],
+      [-9, -34, 18, 10],
+      [-5, -41, 10, 8]
+    ];
+    layers.forEach(([lx, ly, lw, lh], i) => {
+      px(ctx, x + lx - 1, y + ly - 1, lw + 2, lh + 2, '#131d1b');
+      px(ctx, x + lx, y + ly, lw, lh, pal[0]);
+      px(ctx, x + lx + 2, y + ly, lw - 4, lh - 3, pal[1]);
+      px(ctx, x + lx + 3, y + ly + 1, Math.max(4, lw - 10), 3, pal[2]);
+    });
+
+    if (type === 'snow') {
+      px(ctx, x - 13, y - 15, 26, 3, '#e6f2ff');
+      px(ctx, x - 10, y - 25, 20, 3, '#eff7ff');
+      px(ctx, x - 6, y - 34, 12, 3, '#ffffff');
+      px(ctx, x - 3, y - 41, 6, 3, '#ffffff');
+    }
+
+    if (type === 'christmas') {
+      // Estrella pixel art arriba
+      const starCol = Math.sin(tick * 0.14) > 0 ? '#fff6a6' : '#ffd166';
+      px(ctx, x - 1, y - 47, 2, 7, starCol);
+      px(ctx, x - 4, y - 44, 8, 2, starCol);
+      px(ctx, x - 2, y - 45, 4, 4, '#ffffff');
+
+      // Guirnalda de lucecitas
+      const colors = ['#ff5c8a', '#ffd166', '#5ce1e6', '#8aff80'];
+      const pts = [
+        [-10, -10], [0, -9], [8, -11],
+        [-7, -20], [5, -21], [-2, -29], [3, -32]
+      ];
+      pts.forEach((p, idx) => {
+        const col = colors[(idx + Math.floor(tick / 16)) % colors.length];
+        px(ctx, x + p[0], y + p[1], 3, 3, col);
+      });
+
+      // Regalitos detallados
+      px(ctx, x - 16, y, 10, 9, '#1b1226');
+      px(ctx, x - 15, y + 1, 8, 7, '#e63946');
+      px(ctx, x - 12, y + 1, 2, 7, '#ffd166');
+      px(ctx, x - 15, y + 4, 8, 2, '#ffd166');
+
+      px(ctx, x + 6, y + 1, 10, 8, '#1b1226');
+      px(ctx, x + 7, y + 2, 8, 6, '#3a86ff');
+      px(ctx, x + 10, y + 2, 2, 6, '#fff8ee');
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Edificios y elementos icónicos de cada año en pixel art 16-bit.
    */
   function drawLandmark(ctx, lm, tick) {
     const { x, y, kind } = lm;
     ctx.save();
 
     if (kind === 'dominos') {
-      // Edificio Domino's Pizza Osorno
-      px(ctx, x, y, 136, 78, '#f0e7dc');
-      px(ctx, x, y, 136, 20, '#006491'); // techo azul Domino's
-      px(ctx, x, y + 18, 136, 5, '#e31837'); // franja roja Domino's
-      // Cartel iluminado DOMINO'S
-      px(ctx, x + 16, y + 3, 104, 13, '#0b2d4a');
-      // Ficha de dominó pixel art
-      px(ctx, x + 21, y + 5, 8, 8, '#e31837');
-      px(ctx, x + 29, y + 5, 8, 8, '#0078ae');
-      px(ctx, x + 24, y + 8, 2, 2, '#fff');
-      px(ctx, x + 31, y + 6, 2, 2, '#fff');
-      px(ctx, x + 34, y + 10, 2, 2, '#fff');
+      // Sombra proyectada del edificio
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(x + 4, y + 76, 134, 8);
+
+      // Fachada de ladrillo/estuco cálido con contorno
+      px(ctx, x - 2, y - 2, 140, 82, '#1b1226');
+      px(ctx, x, y, 136, 78, '#ede0d1');
+      // Líneas sutiles de ladrillo
+      for (let by = y + 26; by < y + 76; by += 6) {
+        px(ctx, x + 2, by, 132, 1, '#dfd0be');
+      }
+      // Techo azul Domino's + franja roja
+      px(ctx, x, y, 136, 20, '#005b85');
+      px(ctx, x, y, 136, 4, '#0078ae');
+      px(ctx, x, y + 18, 136, 5, '#e31837');
+
+      // Cartel iluminado DOMINO'S + ficha dominó
+      px(ctx, x + 12, y + 3, 112, 13, '#082238');
+      px(ctx, x + 16, y + 5, 8, 8, '#e31837');
+      px(ctx, x + 24, y + 5, 8, 8, '#0078ae');
+      px(ctx, x + 19, y + 8, 2, 2, '#fff');
+      px(ctx, x + 26, y + 6, 2, 2, '#fff');
+      px(ctx, x + 29, y + 10, 2, 2, '#fff');
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 9px Fredoka, sans-serif';
-      ctx.fillText("DOMINO'S", x + 43, y + 12);
-      // Ventanas cálidas
-      px(ctx, x + 12, y + 32, 38, 26, '#ffd27d');
-      px(ctx, x + 15, y + 35, 32, 20, '#ffe8aa');
-      px(ctx, x + 86, y + 32, 38, 26, '#ffd27d');
-      px(ctx, x + 89, y + 35, 32, 20, '#ffe8aa');
-      // Puerta
-      px(ctx, x + 58, y + 40, 20, 38, '#5a3a29');
-      px(ctx, x + 61, y + 43, 14, 18, '#a8e4ff');
-      px(ctx, x + 73, y + 58, 2, 4, '#ffd166');
-      // Mesita afuera con caja de pizza
-      px(ctx, x + 16, y + 86, 36, 20, '#8d5524');
-      px(ctx, x + 25, y + 89, 16, 12, '#fff5e6');
-      px(ctx, x + 28, y + 92, 10, 6, '#e31837');
-      // Sillas
-      px(ctx, x + 8, y + 90, 6, 12, '#c84b31');
-      px(ctx, x + 54, y + 90, 6, 12, '#c84b31');
+      ctx.font = 'bold 9px "Press Start 2P", monospace';
+      ctx.fillText("DOMINO'S", x + 38, y + 13);
+
+      // Toldo a rayas rojo y blanco sobre ventanas
+      for (let ax = 0; ax < 136; ax += 8) {
+        px(ctx, x + ax, y + 23, 8, 6, (ax / 8) % 2 === 0 ? '#e31837' : '#fff8ee');
+      }
+
+      // Ventanas cálidas con reflejo y luz interior
+      [x + 10, x + 86].forEach((wx) => {
+        px(ctx, wx - 1, y + 33, 42, 28, '#2d2336');
+        px(ctx, wx, y + 34, 40, 26, '#ffb85c');
+        px(ctx, wx + 2, y + 36, 36, 22, '#ffe59e');
+        px(ctx, wx + 5, y + 38, 6, 16, 'rgba(255,255,255,0.45)');
+        // Silueta mesón interior
+        px(ctx, wx + 2, y + 52, 36, 6, '#c4814b');
+      });
+
+      // Puerta con vidrio iluminado
+      px(ctx, x + 56, y + 38, 24, 40, '#2d1c16');
+      px(ctx, x + 58, y + 40, 20, 38, '#663c27');
+      px(ctx, x + 61, y + 43, 14, 18, '#b5e8ff');
+      px(ctx, x + 63, y + 45, 3, 12, '#e8f9ff');
+      px(ctx, x + 74, y + 58, 2, 4, '#ffd166');
+
+      // Luz cálida derramándose a la vereda
+      const spill = ctx.createRadialGradient(x + 68, y + 82, 6, x + 68, y + 82, 62);
+      spill.addColorStop(0, 'rgba(255, 215, 130, 0.34)');
+      spill.addColorStop(1, 'rgba(255, 215, 130, 0)');
+      ctx.fillStyle = spill;
+      ctx.fillRect(x, y + 72, 136, 48);
+
+      // Mesita exterior con mantel a cuadros + caja abierta con PIZZA pixel art + 2 bebidas
+      px(ctx, x + 14, y + 85, 42, 24, '#1b1226');
+      px(ctx, x + 15, y + 86, 40, 22, '#fff8ee');
+      for (let mx = 0; mx < 40; mx += 8) {
+        for (let my = 0; my < 22; my += 6) {
+          if (((mx / 8) + (my / 6)) % 2 === 0) {
+            px(ctx, x + 15 + mx, y + 86 + my, 8, 6, '#e63946');
+          }
+        }
+      }
+      // Caja de pizza abierta + pizza pixel art
+      px(ctx, x + 23, y + 89, 18, 15, '#e8dcc8');
+      px(ctx, x + 25, y + 91, 14, 11, '#f4c56a');
+      px(ctx, x + 28, y + 93, 2, 2, '#d62828');
+      px(ctx, x + 33, y + 95, 2, 2, '#d62828');
+      px(ctx, x + 29, y + 98, 2, 2, '#d62828');
+      // Dos vasitos de bebida
+      px(ctx, x + 44, y + 90, 5, 6, '#3a86ff');
+      px(ctx, x + 45, y + 89, 3, 2, '#fff');
+      px(ctx, x + 44, y + 99, 5, 6, '#e63946');
+      px(ctx, x + 45, y + 98, 3, 2, '#fff');
+      // Sillas de madera
+      px(ctx, x + 6, y + 90, 7, 14, '#7f4f24');
+      px(ctx, x + 57, y + 90, 7, 14, '#7f4f24');
     } else if (kind === 'bus_stop') {
-      // Paradero y Bus de Osorno
-      px(ctx, x, y, 74, 34, '#2a6fdb');
-      px(ctx, x + 3, y + 3, 68, 26, '#488ff7');
-      px(ctx, x + 8, y + 7, 14, 11, '#d7f3ff');
-      px(ctx, x + 26, y + 7, 14, 11, '#d7f3ff');
-      px(ctx, x + 44, y + 7, 18, 11, '#d7f3ff');
-      px(ctx, x + 10, y + 30, 12, 8, '#1e1c26');
-      px(ctx, x + 50, y + 30, 12, 8, '#1e1c26');
-      px(ctx, x + 66, y + 20, 6, 5, '#ffe66d');
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 7px sans-serif';
-      ctx.fillText('BUS', x + 26, y + 27);
+      // Cono de luz de los focos del bus
+      ctx.fillStyle = 'rgba(255, 238, 150, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(x + 76, y + 18);
+      ctx.lineTo(x + 116, y + 6);
+      ctx.lineTo(x + 116, y + 36);
+      ctx.lineTo(x + 76, y + 26);
+      ctx.fill();
+
+      // Bus detallado de Osorno
+      px(ctx, x - 1, y - 1, 78, 38, '#1b1226');
+      px(ctx, x, y, 76, 34, '#1f5ec4');
+      px(ctx, x + 2, y + 2, 72, 26, '#3b82f6');
+      px(ctx, x, y + 22, 76, 4, '#ffd166'); // franja amarilla
+      // Ventanas con reflejo diagonal
+      [7, 25, 43, 60].forEach((vx, idx) => {
+        const vw = idx === 3 ? 12 : 14;
+        px(ctx, x + vx, y + 6, vw, 12, '#1e3a5f');
+        px(ctx, x + vx + 1, y + 7, vw - 2, 10, '#bfeaff');
+        px(ctx, x + vx + 2, y + 8, 3, 7, '#eefaff');
+      });
+      // Ruedas con llanta
+      [11, 53].forEach((rx) => {
+        px(ctx, x + rx, y + 29, 13, 10, '#16161f');
+        px(ctx, x + rx + 3, y + 31, 7, 6, '#94a3b8');
+        px(ctx, x + rx + 5, y + 33, 3, 2, '#475569');
+      });
+      // Foco delantero
+      px(ctx, x + 70, y + 21, 6, 5, '#fff3a1');
+      // Letrero paradero al lado
+      px(ctx, x - 16, y + 4, 3, 30, '#cbd5e1');
+      px(ctx, x - 22, y - 4, 15, 11, '#1d4ed8');
+      px(ctx, x - 20, y - 2, 11, 7, '#ffffff');
+      px(ctx, x - 18, y, 7, 3, '#1d4ed8');
     } else if (kind === 'beach_blanket') {
-      // Manta en la playa + fogatita suave
-      px(ctx, x, y, 64, 42, '#c94c6d');
-      px(ctx, x + 4, y + 4, 56, 34, '#f28482');
-      px(ctx, x + 4, y + 14, 56, 6, '#f6bd60');
-      px(ctx, x + 4, y + 26, 56, 6, '#f6bd60');
-      // Almohaditas
-      px(ctx, x + 10, y + 7, 16, 8, '#fff8f0');
-      px(ctx, x + 36, y + 7, 16, 8, '#fff8f0');
+      // Manta playera tejida con flecos + farolito cálido
+      px(ctx, x - 2, y + 2, 68, 42, 'rgba(0,0,0,0.22)');
+      px(ctx, x, y, 64, 42, '#b83d60');
+      px(ctx, x + 3, y + 3, 58, 36, '#e86f7c');
+      px(ctx, x + 3, y + 12, 58, 6, '#f6bd60');
+      px(ctx, x + 3, y + 24, 58, 6, '#f6bd60');
+      px(ctx, x + 3, y + 18, 58, 2, '#fff1d0');
+      // Flecos laterales
+      for (let fy = y + 3; fy < y + 39; fy += 5) {
+        px(ctx, x - 3, fy, 3, 2, '#fff1d0');
+        px(ctx, x + 64, fy, 3, 2, '#fff1d0');
+      }
+      // Almohadas
+      px(ctx, x + 9, y + 5, 17, 9, '#fff8f0');
+      px(ctx, x + 11, y + 7, 13, 5, '#f2e2d4');
+      px(ctx, x + 37, y + 5, 17, 9, '#fff8f0');
+      px(ctx, x + 39, y + 7, 13, 5, '#f2e2d4');
+      // Farolito encendido al borde de la manta
+      const lg = ctx.createRadialGradient(x + 74, y + 28, 2, x + 74, y + 28, 30);
+      lg.addColorStop(0, 'rgba(255, 224, 130, 0.55)');
+      lg.addColorStop(1, 'rgba(255, 224, 130, 0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(x + 74, y + 28, 30, 0, Math.PI * 2);
+      ctx.fill();
+      px(ctx, x + 70, y + 22, 8, 10, '#2a2233');
+      px(ctx, x + 72, y + 24, 4, 6, Math.sin(tick * 0.2) > 0 ? '#ffe66d' : '#ffb703');
     } else if (kind === 'university') {
-      // Facultad de Fonoaudiología
-      px(ctx, x, y, 168, 86, '#dfd5c9');
-      px(ctx, x - 4, y, 176, 18, '#4a3d6b');
-      px(ctx, x + 10, y + 3, 148, 12, '#2d2347');
+      // Facultad de Fonoaudiología en ladrillo y piedra
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(x + 4, y + 84, 166, 8);
+      px(ctx, x - 2, y - 2, 172, 90, '#1b1226');
+      px(ctx, x, y, 168, 86, '#dfd3c3');
+      // Textura piedra/ladrillo
+      for (let uy = y + 24; uy < y + 82; uy += 8) {
+        px(ctx, x + 2, uy, 164, 1, '#cbbca9');
+      }
+      // Techo pizarra + cartel
+      px(ctx, x - 5, y - 2, 178, 21, '#362b54');
+      px(ctx, x - 3, y, 174, 4, '#54457d');
+      px(ctx, x + 10, y + 3, 148, 13, '#1f1833');
       ctx.fillStyle = '#ffd166';
       ctx.font = 'bold 9px Fredoka, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('FONOAUDIOLOGÍA', x + 84, y + 12);
+      ctx.fillText('FONOAUDIOLOGIA', x + 84, y + 13);
       ctx.textAlign = 'left';
-      // Columnas y ventanas
+
+      // Ventanas con marco y luz cálida
       for (let i = 0; i < 4; i++) {
-        px(ctx, x + 14 + i * 38, y + 28, 22, 22, '#9fd8f5');
-        px(ctx, x + 14 + i * 38, y + 38, 22, 2, '#5e507a');
+        const vx = x + 13 + i * 39;
+        px(ctx, vx - 1, y + 26, 26, 26, '#362b54');
+        px(ctx, vx, y + 27, 24, 24, '#ffe194');
+        px(ctx, vx + 2, y + 29, 20, 20, '#fff2c2');
+        px(ctx, vx + 11, y + 27, 2, 24, '#362b54');
+        px(ctx, vx, y + 38, 24, 2, '#362b54');
       }
-      // Puerta principal + escaleras
-      px(ctx, x + 68, y + 54, 32, 32, '#6b4532');
-      px(ctx, x + 58, y + 86, 52, 8, '#b8aea2');
+      // Puerta doble + escalones de piedra
+      px(ctx, x + 66, y + 54, 36, 32, '#2d1c16');
+      px(ctx, x + 68, y + 56, 15, 30, '#704530');
+      px(ctx, x + 85, y + 56, 15, 30, '#704530');
+      px(ctx, x + 81, y + 70, 2, 3, '#ffd166');
+      px(ctx, x + 86, y + 70, 2, 3, '#ffd166');
+      px(ctx, x + 56, y + 86, 56, 5, '#c4b8aa');
+      px(ctx, x + 52, y + 91, 64, 5, '#a89c8e');
     } else if (kind === 'bench_rain') {
-      // Banca sureña con paraguas
-      px(ctx, x, y, 56, 18, '#7f4f24');
-      px(ctx, x, y + 12, 56, 4, '#582f0e');
-      px(ctx, x + 4, y + 16, 5, 10, '#3d2516');
-      px(ctx, x + 47, y + 16, 5, 10, '#3d2516');
-      // Paraguas rojo
-      ctx.fillStyle = '#e63946';
-      ctx.beginPath();
-      ctx.arc(x + 28, y - 6, 16, Math.PI, 0);
-      ctx.fill();
-      px(ctx, x + 27, y - 6, 2, 16, '#444');
+      // Banca de madera detallada + paraguas rojo pixel art
+      px(ctx, x + 2, y + 22, 54, 5, 'rgba(0,0,0,0.22)');
+      px(ctx, x - 1, y - 1, 58, 19, '#1b1226');
+      px(ctx, x, y, 56, 6, '#9c6644');
+      px(ctx, x, y + 7, 56, 5, '#7f4f24');
+      px(ctx, x, y + 13, 56, 4, '#6b3e1b');
+      px(ctx, x + 4, y + 17, 5, 9, '#2b2d42');
+      px(ctx, x + 47, y + 17, 5, 9, '#2b2d42');
+      // Paraguas rojo con gajos
+      px(ctx, x + 27, y - 8, 2, 18, '#334155');
+      px(ctx, x + 13, y - 10, 30, 5, '#b91c1c');
+      px(ctx, x + 16, y - 15, 24, 5, '#e63946');
+      px(ctx, x + 20, y - 19, 16, 4, '#ff6b6b');
+      px(ctx, x + 26, y - 21, 4, 2, '#e63946');
     } else if (kind === 'bmth_stage') {
-      // Escenario Bring Me The Horizon
-      px(ctx, x, y, 220, 96, '#141022');
-      px(ctx, x + 4, y + 4, 212, 88, '#1e1633');
-      // Estructura metálica
-      px(ctx, x, y, 220, 12, '#342c4c');
-      px(ctx, x, y, 10, 96, '#342c4c');
-      px(ctx, x + 210, y, 10, 96, '#342c4c');
-      // Parlantes gigantes vibrando
-      const beat = Math.sin(tick * 0.25) > 0 ? 1 : 0;
-      px(ctx, x + 14 - beat, y + 28, 28 + beat * 2, 52, '#2a223d');
-      px(ctx, x + 178 - beat, y + 28, 28 + beat * 2, 52, '#2a223d');
-      px(ctx, x + 20, y + 36, 16, 16, '#120d1d');
-      px(ctx, x + 20, y + 58, 16, 16, '#120d1d');
-      px(ctx, x + 184, y + 36, 16, 16, '#120d1d');
-      px(ctx, x + 184, y + 58, 16, 16, '#120d1d');
+      // Mega escenario Bring Me The Horizon
+      px(ctx, x - 2, y - 2, 224, 100, '#0c0817');
+      px(ctx, x, y, 220, 96, '#171129');
+      // Torres de estructura truss
+      px(ctx, x, y, 220, 12, '#342b4d');
+      px(ctx, x, y, 12, 96, '#342b4d');
+      px(ctx, x + 208, y, 12, 96, '#342b4d');
+      for (let ty = y + 14; ty < y + 90; ty += 12) {
+        px(ctx, x + 2, ty, 8, 2, '#514475');
+        px(ctx, x + 210, ty, 8, 2, '#514475');
+      }
+      // Pantalla LED trasera con ecualizador animado
+      px(ctx, x + 48, y + 16, 124, 58, '#0c0817');
+      for (let b = 0; b < 12; b++) {
+        const bh = 6 + Math.round(Math.abs(Math.sin(tick * 0.22 + b * 0.9)) * 18);
+        px(ctx, x + 54 + b * 9, y + 72 - bh, 6, bh, b % 2 === 0 ? '#ff2e63' : '#9d4edd');
+      }
+      // Parlantes pulsantes con conos
+      const beat = Math.sin(tick * 0.26) > 0 ? 1 : 0;
+      [x + 15, x + 177].forEach((sx) => {
+        px(ctx, sx - beat, y + 26, 28 + beat * 2, 56, '#27203b');
+        px(ctx, sx + 5, y + 32, 18, 18, '#100c1c');
+        px(ctx, sx + 9, y + 36, 10, 10, '#443963');
+        px(ctx, sx + 5, y + 56, 18, 18, '#100c1c');
+        px(ctx, sx + 9, y + 60, 10, 10, '#443963');
+      });
       // Cartel neón BMTH
-      const neon = Math.sin(tick * 0.16) > 0 ? '#ff2e63' : '#ff6b9d';
+      const neon = Math.sin(tick * 0.16) > 0 ? '#ff2e63' : '#ff7597';
       ctx.fillStyle = neon;
-      ctx.font = 'bold 18px "Press Start 2P", monospace';
+      ctx.font = 'bold 17px "Press Start 2P", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('BMTH', x + 110, y + 44);
+      ctx.fillText('BMTH', x + 110, y + 42);
       ctx.font = 'bold 8px Fredoka, sans-serif';
-      ctx.fillStyle = '#e8d8ff';
-      ctx.fillText('BRING ME THE HORIZON • LIVE', x + 110, y + 60);
+      ctx.fillStyle = '#f3e8ff';
+      ctx.fillText('BRING ME THE HORIZON - LIVE', x + 110, y + 56);
       ctx.textAlign = 'left';
-      // Haces de luces animadas
-      ctx.globalAlpha = 0.22;
-      const sway = Math.sin(tick * 0.08) * 35;
+
+      // Haces de luces de concierto
+      ctx.globalAlpha = 0.23;
+      const sway = Math.sin(tick * 0.08) * 34;
       ctx.fillStyle = '#ff2e63';
       ctx.beginPath();
-      ctx.moveTo(x + 40, y + 12);
-      ctx.lineTo(x + 10 + sway, y + 140);
-      ctx.lineTo(x + 85 + sway, y + 140);
+      ctx.moveTo(x + 42, y + 12);
+      ctx.lineTo(x + 8 + sway, y + 148);
+      ctx.lineTo(x + 86 + sway, y + 148);
       ctx.fill();
-      ctx.fillStyle = '#a64dff';
+      ctx.fillStyle = '#9d4edd';
       ctx.beginPath();
-      ctx.moveTo(x + 180, y + 12);
-      ctx.lineTo(x + 135 - sway, y + 140);
-      ctx.lineTo(x + 210 - sway, y + 140);
+      ctx.moveTo(x + 178, y + 12);
+      ctx.lineTo(x + 134 - sway, y + 148);
+      ctx.lineTo(x + 212 - sway, y + 148);
       ctx.fill();
       ctx.globalAlpha = 1;
-      // Público saltando en pixel art
+
+      // Valla y público saltando con poleras variadas
+      px(ctx, x + 8, y + 98, 204, 3, '#64748b');
+      const shirts = ['#2b2240', '#7f1d1d', '#3b2d5c', '#1e293b', '#581c87'];
       for (let i = 0; i < 11; i++) {
-        const jump = Math.abs(Math.sin(tick * 0.2 + i * 1.1)) * 5;
+        const jump = Math.round(Math.abs(Math.sin(tick * 0.2 + i * 1.1)) * 5);
         const cx = x + 18 + i * 18;
-        const cy = y + 108 - jump;
-        px(ctx, cx, cy, 8, 8, i % 2 === 0 ? '#2b2240' : '#3a2d57');
-        px(ctx, cx + 1, cy - 5, 6, 5, '#e5b89c');
+        const cy = y + 110 - jump;
+        px(ctx, cx - 1, cy - 6, 10, 15, '#120d1f');
+        px(ctx, cx, cy, 8, 8, shirts[i % shirts.length]);
+        px(ctx, cx + 1, cy - 5, 6, 5, '#e8bc9f');
+        px(ctx, cx + 1, cy - 6, 6, 2, i % 3 === 0 ? '#5c3b24' : '#181422');
       }
     } else if (kind === 'oasis_stage') {
-      // Estadio de OASIS
-      px(ctx, x, y, 216, 98, '#162447');
-      px(ctx, x + 4, y + 4, 208, 90, '#1f3461');
-      // Borde luminoso celeste/blanco
-      px(ctx, x, y, 216, 12, '#6bd3ff');
-      // Cartel estilo caja negra y blanca icónica de OASIS
-      px(ctx, x + 52, y + 20, 112, 34, '#0c0d12');
+      // Estadio OASIS con rig britpop y luces doradas/celestes
+      px(ctx, x - 2, y - 2, 220, 102, '#0d1629');
+      px(ctx, x, y, 216, 98, '#17294d');
+      px(ctx, x, y, 216, 12, '#5bc0eb');
+      px(ctx, x, y, 10, 98, '#2b4778');
+      px(ctx, x + 206, y, 10, 98, '#2b4778');
+
+      // Amplificadores laterales estilo estadio
+      [x + 14, x + 174].forEach((ax) => {
+        px(ctx, ax, y + 34, 28, 48, '#141720');
+        px(ctx, ax + 3, y + 38, 22, 18, '#292e3d');
+        px(ctx, ax + 3, y + 60, 22, 18, '#292e3d');
+        px(ctx, ax + 4, y + 40, 20, 2, '#ffd166');
+      });
+
+      // Caja icónica negra y blanca de OASIS
+      px(ctx, x + 52, y + 18, 112, 36, '#090a0f');
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2;
-      ctx.strokeRect(x + 54, y + 22, 108, 30);
+      ctx.strokeRect(x + 54, y + 20, 108, 32);
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 17px "Press Start 2P", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('oasis', x + 108, y + 44);
+      ctx.fillText('oasis', x + 108, y + 43);
       ctx.font = 'bold 8px Fredoka, sans-serif';
       ctx.fillStyle = '#ffd166';
-      ctx.fillText('LIVE FOREVER • TOUR', x + 108, y + 68);
+      ctx.fillText('LIVE FOREVER - TOUR', x + 108, y + 68);
       ctx.textAlign = 'left';
+
+      // Silueta guitarra + batería en el escenario
+      px(ctx, x + 98, y + 76, 20, 14, '#cbd5e1');
+      px(ctx, x + 102, y + 79, 12, 8, '#1e293b');
+
       // Haces celestes y dorados
       ctx.globalAlpha = 0.22;
       const sway = Math.sin(tick * 0.06) * 28;
       ctx.fillStyle = '#6bd3ff';
       ctx.beginPath();
       ctx.moveTo(x + 42, y + 12);
-      ctx.lineTo(x + 15 + sway, y + 135);
-      ctx.lineTo(x + 90 + sway, y + 135);
+      ctx.lineTo(x + 14 + sway, y + 142);
+      ctx.lineTo(x + 92 + sway, y + 142);
       ctx.fill();
       ctx.fillStyle = '#ffd166';
       ctx.beginPath();
       ctx.moveTo(x + 174, y + 12);
-      ctx.lineTo(x + 125 - sway, y + 135);
-      ctx.lineTo(x + 205 - sway, y + 135);
+      ctx.lineTo(x + 124 - sway, y + 142);
+      ctx.lineTo(x + 206 - sway, y + 142);
       ctx.fill();
       ctx.globalAlpha = 1;
-      // Público con brazos arriba
+
+      // Valla y multitud
+      px(ctx, x + 8, y + 100, 200, 3, '#94a3b8');
       for (let i = 0; i < 10; i++) {
-        const wave = Math.abs(Math.sin(tick * 0.14 + i * 0.8)) * 4;
+        const wave = Math.round(Math.abs(Math.sin(tick * 0.14 + i * 0.8)) * 4);
         const cx = x + 18 + i * 19;
-        const cy = y + 108 - wave;
-        px(ctx, cx, cy, 8, 8, i % 2 === 0 ? '#2b4c7e' : '#3d5a80');
+        const cy = y + 111 - wave;
+        px(ctx, cx - 1, cy - 6, 10, 15, '#10192b');
+        px(ctx, cx, cy, 8, 8, i % 2 === 0 ? '#2b4c7e' : '#415a77');
         px(ctx, cx + 1, cy - 5, 6, 5, '#efc1a2');
+        px(ctx, cx + 1, cy - 6, 6, 2, i % 2 === 0 ? '#5c3b24' : '#1b1624');
       }
     } else if (kind === 'raft') {
-      // Balsa amarilla de Rafting sobre el río
-      const bob = Math.sin(tick * 0.12) * 2.5;
-      px(ctx, x, y + bob, 68, 36, '#f4b400');
-      px(ctx, x + 6, y + 6 + bob, 56, 24, '#ffd54f');
-      px(ctx, x + 12, y + 10 + bob, 44, 16, '#2b6cb0');
-      // Remos
-      px(ctx, x + 14, y - 6 + bob, 4, 48, '#7f4f24');
-      px(ctx, x + 48, y - 6 + bob, 4, 48, '#7f4f24');
-      px(ctx, x + 12, y - 8 + bob, 8, 6, '#e63946');
-      px(ctx, x + 46, y + 38 + bob, 8, 6, '#e63946');
+      // Balsa de rafting detallada con espuma animada
+      const bob = Math.round(Math.sin(tick * 0.12) * 2.5);
+      // Espuma rodeando la balsa
+      ctx.fillStyle = 'rgba(235, 252, 255, 0.72)';
+      px(ctx, x - 4, y + 6 + bob, 76, 24, 'rgba(225, 250, 255, 0.45)');
+      // Balsa inflable amarilla con sombreado
+      px(ctx, x - 1, y - 1 + bob, 70, 38, '#1b1226');
+      px(ctx, x, y + bob, 68, 36, '#e09f00');
+      px(ctx, x + 2, y + 2 + bob, 64, 30, '#f4b400');
+      px(ctx, x + 5, y + 4 + bob, 58, 6, '#ffe066'); // brillo tubo superior
+      px(ctx, x + 11, y + 10 + bob, 46, 16, '#1e4e79');
+      px(ctx, x + 13, y + 12 + bob, 42, 12, '#2b6cb0');
+      // Asientos inflables
+      px(ctx, x + 24, y + 10 + bob, 5, 16, '#f4b400');
+      px(ctx, x + 39, y + 10 + bob, 5, 16, '#f4b400');
+      // Remos con palas rojas
+      px(ctx, x + 16, y - 8 + bob, 3, 52, '#6f452d');
+      px(ctx, x + 49, y - 8 + bob, 3, 52, '#6f452d');
+      px(ctx, x + 13, y - 11 + bob, 9, 7, '#e63946');
+      px(ctx, x + 46, y + 40 + bob, 9, 7, '#e63946');
     } else if (kind === 'house_small') {
-      // Casita acogedora
-      px(ctx, x, y + 16, 76, 48, '#f1dfc8');
-      px(ctx, x - 6, y, 88, 22, lm.roofColor || '#b5465a');
-      px(ctx, x + 10, y + 28, 18, 16, '#ffe599');
-      px(ctx, x + 48, y + 28, 18, 16, '#ffe599');
-      px(ctx, x + 31, y + 36, 14, 28, '#6f452d');
+      // Casita 16-bit con tejado con tejas, chimenea con humo y ventanas iluminadas
+      ctx.fillStyle = 'rgba(0,0,0,0.24)';
+      ctx.fillRect(x + 3, y + 62, 74, 7);
+      // Chimenea + humito animado
+      px(ctx, x + 56, y - 8, 11, 14, '#1b1226');
+      px(ctx, x + 57, y - 7, 9, 12, '#8d5524');
+      const sy = (tick % 48) * 0.35;
+      ctx.fillStyle = `rgba(240, 245, 255, ${Math.max(0, 0.5 - sy / 36)})`;
+      ctx.fillRect(x + 59 + Math.sin(tick * 0.1) * 2, y - 12 - sy, 5, 4);
+
+      // Cuerpo
+      px(ctx, x - 1, y + 15, 78, 50, '#1b1226');
+      px(ctx, x, y + 16, 76, 48, '#f0dec6');
+      px(ctx, x, y + 58, 76, 6, '#c4b29c'); // zócalo piedra
+      // Techo con franjas de tejas
+      const roof = lm.roofColor || '#b5465a';
+      px(ctx, x - 7, y - 1, 90, 24, '#1b1226');
+      px(ctx, x - 6, y, 88, 22, roof);
+      px(ctx, x - 6, y + 7, 88, 2, 'rgba(0,0,0,0.18)');
+      px(ctx, x - 6, y + 14, 88, 2, 'rgba(0,0,0,0.18)');
+
+      // Ventanas cálidas + maceteros
+      [x + 9, x + 49].forEach((wx) => {
+        px(ctx, wx - 1, y + 27, 20, 18, '#3b2820');
+        px(ctx, wx, y + 28, 18, 16, '#ffe08a');
+        px(ctx, wx + 8, y + 28, 2, 16, '#5c3c2e');
+        px(ctx, wx, y + 35, 18, 2, '#5c3c2e');
+        px(ctx, wx + 1, y + 44, 16, 4, '#2d8a57'); // plantitas
+      });
+      // Puerta
+      px(ctx, x + 31, y + 36, 14, 28, '#5c3621');
+      px(ctx, x + 33, y + 38, 10, 10, '#9bd8f5');
+      px(ctx, x + 42, y + 51, 2, 2, '#ffd166');
+
       if (lm.label) {
-        ctx.fillStyle = '#fff';
+        px(ctx, x + 12, y + 5, 52, 11, 'rgba(20, 14, 34, 0.72)');
+        ctx.fillStyle = '#fff9f0';
         ctx.font = 'bold 8px Fredoka, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(lm.label, x + 38, y + 14);
+        ctx.fillText(lm.label, x + 38, y + 13);
         ctx.textAlign = 'left';
       }
     } else if (kind === 'cabin_interior') {
       // Gran Cabañita abierta de madera en Osorno (Año 5)
-      // Suelo de madera cálida
-      px(ctx, x, y, 352, 224, '#9c6644');
-      for (let ry = 0; ry < 224; ry += 16) {
-        px(ctx, x, y + ry, 352, 2, '#7f4f24');
-      }
-      // Paredes de troncos (con entrada abajo al centro)
-      px(ctx, x, y, 352, 28, '#582f0e');
-      px(ctx, x, y, 16, 224, '#582f0e');
-      px(ctx, x + 336, y, 16, 224, '#582f0e');
-      px(ctx, x, y + 208, 134, 16, '#582f0e');
-      px(ctx, x + 218, y + 208, 134, 16, '#582f0e');
+      // Sombra exterior
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.fillRect(x + 4, y + 220, 348, 10);
 
-      // Guirnalda de luces navideñas en la pared superior
+      // Piso de madera con veta realista (textura 16-bit)
+      window.Textures.fillPattern(ctx, 'cabin_wood', x + 12, y + 22, 328, 194);
+
+      // Paredes de troncos con textura de madera y esquinas encastradas
+      const drawLogWall = (wx, wy, ww, wh) => {
+        px(ctx, wx - 1, wy - 1, ww + 2, wh + 2, '#1b110a');
+        px(ctx, wx, wy, ww, wh, '#5c3214');
+        px(ctx, wx + 2, wy + 2, ww - 4, Math.max(2, wh - 6), '#75421d');
+      };
+      drawLogWall(x, y, 352, 28);           // Pared norte
+      drawLogWall(x, y, 16, 224);           // Pared oeste
+      drawLogWall(x + 336, y, 16, 224);     // Pared este
+      drawLogWall(x, y + 208, 134, 16);     // Pared sur izq
+      drawLogWall(x + 218, y + 208, 134, 16); // Pared sur der
+
+      // Guirnalda cálida de luces en la pared superior
       const lightCols = ['#ff5c8a', '#ffd166', '#5ce1e6', '#8aff80'];
+      px(ctx, x + 18, y + 22, 316, 1, '#2d1a0d');
       for (let i = 0; i < 14; i++) {
         const lx = x + 26 + i * 23;
         const col = lightCols[(i + Math.floor(tick / 16)) % lightCols.length];
-        px(ctx, lx, y + 20, 5, 5, col);
+        px(ctx, lx, y + 22, 5, 5, col);
       }
 
-      // Letrero "NUESTRA CABAÑITA • OSORNO"
-      px(ctx, x + 98, y + 4, 156, 14, '#3a1f0b');
+      // Letrero de madera "NUESTRA CABANITA - OSORNO"
+      px(ctx, x + 92, y + 4, 168, 15, '#2b1608');
       ctx.fillStyle = '#ffe599';
       ctx.font = 'bold 8px Fredoka, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('NUESTRA CABAÑITA • OSORNO', x + 176, y + 14);
+      ctx.fillText('NUESTRA CABANITA - OSORNO', x + 176, y + 14);
       ctx.textAlign = 'left';
 
-      // Chimenea con fuego animado (pared norte izquierda)
-      px(ctx, x + 34, y + 18, 54, 42, '#6c757d');
-      px(ctx, x + 42, y + 32, 38, 28, '#212529');
-      const fH = 14 + Math.sin(tick * 0.25) * 4;
-      px(ctx, x + 49, y + 58 - fH, 24, fH, '#f77f00');
-      px(ctx, x + 54, y + 58 - fH * 0.7, 14, fH * 0.7, '#fcbf49');
+      // Chimenea de piedra con fuego animado de 3 capas + halo de luz naranja
+      const fireGlow = ctx.createRadialGradient(x + 61, y + 58, 8, x + 61, y + 58, 110);
+      fireGlow.addColorStop(0, `rgba(255, 160, 60, ${0.32 + Math.sin(tick * 0.2) * 0.05})`);
+      fireGlow.addColorStop(1, 'rgba(255, 160, 60, 0)');
+      ctx.fillStyle = fireGlow;
+      ctx.fillRect(x + 16, y + 24, 175, 140);
 
-      // Alfombra cálida central
-      px(ctx, x + 110, y + 84, 132, 80, '#b53852');
-      px(ctx, x + 118, y + 92, 116, 64, '#d95d77');
-      px(ctx, x + 126, y + 100, 100, 48, '#f4a261');
+      px(ctx, x + 32, y + 18, 58, 44, '#1b1226');
+      px(ctx, x + 34, y + 20, 54, 40, '#64748b');
+      px(ctx, x + 34, y + 28, 54, 2, '#475569');
+      px(ctx, x + 34, y + 38, 54, 2, '#475569');
+      px(ctx, x + 42, y + 32, 38, 28, '#1e1b24');
+      // Leños
+      px(ctx, x + 48, y + 53, 26, 5, '#5c3214');
+      // Fuego 3 capas
+      const fH = 14 + Math.round(Math.sin(tick * 0.25) * 3);
+      px(ctx, x + 49, y + 56 - fH, 24, fH, '#e85d04');
+      px(ctx, x + 53, y + 56 - Math.round(fH * 0.75), 16, Math.round(fH * 0.75), '#faa307');
+      px(ctx, x + 57, y + 56 - Math.round(fH * 0.45), 8, Math.round(fH * 0.45), '#fff3b0');
 
-      // Sillón cómodo frente a la alfombra
-      px(ctx, x + 124, y + 52, 84, 26, '#3d5a80');
-      px(ctx, x + 130, y + 58, 72, 16, '#5c7fa3');
+      // Alfombra tejida acogedora con bordes y dibujo geométrico
+      px(ctx, x + 108, y + 84, 136, 84, '#7a1f36');
+      px(ctx, x + 112, y + 88, 128, 76, '#b53852');
+      px(ctx, x + 118, y + 94, 116, 64, '#e07a5f');
+      px(ctx, x + 126, y + 102, 100, 48, '#f4d3a1');
+      px(ctx, x + 132, y + 108, 88, 36, '#d95d77');
 
-      // Escritorio con birrete/diploma (esquina derecha)
-      px(ctx, x + 256, y + 40, 64, 30, '#6f452d');
-      px(ctx, x + 266, y + 46, 22, 16, '#fff8ee'); // diploma
-      px(ctx, x + 294, y + 48, 16, 12, '#1d1e2c'); // birrete
+      // Sillón cómodo con cojines
+      px(ctx, x + 122, y + 48, 88, 30, '#1b1226');
+      px(ctx, x + 124, y + 50, 84, 26, '#335275');
+      px(ctx, x + 130, y + 56, 34, 16, '#4c75a1');
+      px(ctx, x + 168, y + 56, 34, 16, '#4c75a1');
+      px(ctx, x + 134, y + 58, 10, 8, '#ff85a1'); // cojín rosado
+      px(ctx, x + 188, y + 58, 10, 8, '#ffd166'); // cojín dorado
 
-      // Cajas de mudanza (esquina izquierda abajo)
-      px(ctx, x + 28, y + 142, 32, 26, '#d4a373');
-      px(ctx, x + 28, y + 152, 32, 3, '#a98467');
-      px(ctx, x + 64, y + 150, 26, 22, '#e6ccb2');
+      // Escritorio de Titulación (diploma + birrete + notebook)
+      px(ctx, x + 252, y + 38, 70, 34, '#1b1226');
+      px(ctx, x + 254, y + 40, 66, 30, '#754629');
+      px(ctx, x + 256, y + 42, 62, 24, '#8c5635');
+      // Diploma enrollado / enmarcado
+      px(ctx, x + 260, y + 45, 22, 16, '#fff8ee');
+      px(ctx, x + 263, y + 48, 16, 2, '#cbd5e1');
+      px(ctx, x + 263, y + 52, 12, 2, '#cbd5e1');
+      px(ctx, x + 276, y + 55, 4, 4, '#e63946'); // sello
+      // Birrete + laptop
+      px(ctx, x + 290, y + 45, 22, 16, '#334155');
+      px(ctx, x + 292, y + 47, 18, 10, '#7dd3fc');
+
+      // Cajas de mudanza con cinta adhesiva
+      px(ctx, x + 26, y + 140, 34, 28, '#1b1226');
+      px(ctx, x + 27, y + 141, 32, 26, '#d4a373');
+      px(ctx, x + 27, y + 151, 32, 4, '#b07d4f');
+      px(ctx, x + 41, y + 141, 4, 26, '#f4e1c1');
+      px(ctx, x + 64, y + 148, 28, 24, '#1b1226');
+      px(ctx, x + 65, y + 149, 26, 22, '#e6ccb2');
+      px(ctx, x + 65, y + 158, 26, 3, '#c2a384');
+
+      // Alfombrilla de entrada en la puerta
+      px(ctx, x + 150, y + 206, 52, 16, '#8d5524');
+      px(ctx, x + 154, y + 209, 44, 10, '#c68642');
     }
 
     ctx.restore();
@@ -645,6 +960,7 @@ window.Sprites = (function () {
     drawTitleAvatars,
     drawMemoryOrb,
     drawPortal,
+    drawLamp,
     drawTree,
     drawLandmark
   };

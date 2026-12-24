@@ -1,7 +1,7 @@
 /**
  * ============================================================
  *  NUESTROS 5 AÑOS — NICO & MELLY
- *  ★ ARCHIVO PRINCIPAL DE HISTORIA, TEXTOS Y FOTOS ★
+ *  ARCHIVO PRINCIPAL DE HISTORIA, TEXTOS Y FOTOS
  * ============================================================
  *
  *  ¿Cómo agregar tus fotos?
@@ -9,9 +9,7 @@
  *  2. Ponles el nombre indicado en `fotoBase` (por ejemplo: anio1_dominos.jpg)
  *     Acepta automáticamente: .jpg, .jpeg, .png o .webp
  *  3. Si algún recuerdo todavía no tiene foto, el juego muestra una
- *     tarjeta bonita con su ícono automáticamente (nunca se verá rota).
- *
- *  También puedes editar cualquier texto, fecha o la carta final aquí mismo.
+ *     tarjeta con su ícono pixel art automáticamente.
  */
 
 window.HISTORIA = {
@@ -21,28 +19,28 @@ window.HISTORIA = {
   },
 
   /**
-   * Carta final que se abre al terminar el Año 5 junto al árbol de Navidad.
+   * Carta final de Aniversario N° 5 (15/01/2027).
    * ¡Personalízala todo lo que quieras!
    */
   cartaFinal: {
-    fecha: 'Osorno, 25/12/2026',
-    titulo: 'Para mi Melly, por estos casi 5 años juntos',
+    fecha: 'Osorno, 15/01/2027',
+    titulo: 'Para mi Melly, por nuestros 5 años juntos',
     cuerpo:
 `Amor,
 
-Quise hacerte este pequeño juego para que pudiéramos volver a caminar juntos por nuestra historia, desde esa noche mirando las estrellas en la playa y nuestra primera cita en el Domino's Pizza, hasta hoy, viviendo juntos en nuestra propia cabañita en Osorno.
+Quise hacerte este pequeño juego para que pudiéramos volver a caminar juntos por nuestra historia, desde esa noche mirando las estrellas en la playa y nuestra primera cita en el Domino's Pizza, hasta hoy, celebrando 5 años viviendo juntos en nuestra propia cabañita en Osorno.
 
-En estos casi 5 años nos hemos reído, hemos llorado, nos hemos enojado y siempre hemos elegido volver a abrazarnos y arreglar todo. Me llena de orgullo verte crecer en tu carrera de Fonoaudiología, haber saltado juntos en Bring Me The Horizon, haber cumplido el sueño de ver a Oasis contigo, remar juntos en el rafting y tenerte a mi lado cuando me titulé.
+En estos 5 años nos hemos reído, hemos llorado, nos hemos enojado y siempre hemos elegido volver a abrazarnos y arreglar todo. Me llena de orgullo verte crecer en tu carrera de Fonoaudiología, haber saltado juntos en Bring Me The Horizon, haber cumplido el sueño de ver a Oasis contigo, remar juntos en el rafting y tenerte a mi lado cuando me titulé.
 
 Gracias por acompañarme en mis turnos de noche al principio, por llegar a mi vida y por hacer que cualquier lugar se sienta como hogar cuando estás conmigo.
 
-Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navidades más de la mano.`,
-    firma: 'Te amo muchísimo, Nico ♥'
+Feliz quinto aniversario, mi vida. Que vengan muchísimos años, conciertos, viajes y aventuras más de la mano.`,
+    firma: 'Te amo muchísimo, Nico'
   },
 
   /**
    * Recuerdos de cada año (5 mapas, 1 por año).
-   * Cada recuerdo está vinculado por su `id` a un objeto brillante del mapa.
+   * `icon` referencia un ícono pixel art 12x12 en js/pixel_icons.js (sin emojis).
    */
   recuerdos: {
     // ==================== AÑO 1 (2022) ====================
@@ -51,7 +49,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 1 • El Comienzo',
       fecha: 'Verano 2022',
       lugar: 'En la playa, bajo las estrellas',
-      emoji: '🌌',
+      icon: 'stars',
       fotoBase: 'fotos/anio1_playa',
       titulo: 'Recostados viendo las estrellas',
       texto:
@@ -62,7 +60,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 1 • Madrugadas',
       fecha: '2022',
       lugar: 'Mensajes por Instagram',
-      emoji: '📱',
+      icon: 'phone',
       fotoBase: 'fotos/anio1_instagram',
       titulo: 'Acompañándome en los turnos de noche',
       texto:
@@ -71,20 +69,20 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
     a1_dominos: {
       anio: 1,
       etiqueta: 'Año 1 • Primera Cita',
-      fecha: '2022',
+      fecha: '15/01/2022',
       lugar: "Domino's Pizza, Osorno",
-      emoji: '🍕',
+      icon: 'pizza',
       fotoBase: 'fotos/anio1_dominos',
       titulo: "Domino's Pizza y el 'Sí'",
       texto:
-        'Me animé a invitarte a salir a Osorno y fuimos al Domino\'s Pizza. Nos reímos, conversamos sin parar y al final me lancé y te pedí pololeo. ¡Dijiste que sí! Después caminamos de la mano felices antes de volver cada uno a su casa en bus.'
+        "Me animé a invitarte a salir a Osorno y fuimos al Domino's Pizza. Nos reímos, conversamos sin parar y al final me lancé y te pedí pololeo. ¡Dijiste que sí! Después caminamos de la mano felices antes de volver cada uno a su casa en bus."
     },
     a1_familia: {
       anio: 1,
       etiqueta: 'Año 1 • En Familia',
       fecha: '2022',
       lugar: 'Casa y salida al mar',
-      emoji: '🌊',
+      icon: 'wave',
       fotoBase: 'fotos/anio1_familia',
       titulo: 'Mi casa, mis papás y un día en el mar',
       texto:
@@ -95,7 +93,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 1 • Fiestas',
       fecha: '25/12/2022',
       lugar: 'Primera Navidad y Año Nuevo',
-      emoji: '🎄',
+      icon: 'tree_xmas',
       fotoBase: 'fotos/anio1_navidad',
       titulo: 'Nuestra primera Navidad juntos',
       texto:
@@ -108,7 +106,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 2 • Orgullo',
       fecha: 'Marzo 2023',
       lugar: 'Universidad • Fonoaudiología',
-      emoji: '🎓',
+      icon: 'gradcap',
       fotoBase: 'fotos/anio2_fono',
       titulo: 'Comienzo de Fonoaudiología',
       texto:
@@ -119,7 +117,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 2 • Siempre Unidos',
       fecha: '2023',
       lugar: 'Entre lluvia y abrazos',
-      emoji: '☔',
+      icon: 'umbrella',
       fotoBase: 'fotos/anio2_juntos',
       titulo: 'Reímos, lloramos y siempre lo arreglamos',
       texto:
@@ -130,7 +128,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 2 • Momentos',
       fecha: '2023',
       lugar: 'Salidas en familia',
-      emoji: '🚗',
+      icon: 'car',
       fotoBase: 'fotos/anio2_familia',
       titulo: 'Más paseos y recuerdos en familia',
       texto:
@@ -141,7 +139,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 2 • Fiestas',
       fecha: '25/12/2023',
       lugar: 'Navidad y Año Nuevo',
-      emoji: '✨',
+      icon: 'sparkle',
       fotoBase: 'fotos/anio2_navidad',
       titulo: 'Segunda Navidad y Año Nuevo',
       texto:
@@ -154,7 +152,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 3 • Concierto',
       fecha: '2024',
       lugar: 'Bring Me The Horizon Live',
-      emoji: '🤘',
+      icon: 'rock',
       fotoBase: 'fotos/anio3_bmth',
       titulo: 'Nuestro primer concierto: BMTH',
       texto:
@@ -165,7 +163,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 3 • Nosotros',
       fecha: '2024',
       lugar: 'De tu casa a la mía',
-      emoji: '🏡',
+      icon: 'house',
       fotoBase: 'fotos/anio3_casas',
       titulo: 'Idas y vueltas por vernos',
       texto:
@@ -176,7 +174,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 3 • Citas',
       fecha: '2024',
       lugar: 'Nuestras salidas',
-      emoji: '🎟️',
+      icon: 'ticket',
       fotoBase: 'fotos/anio3_salidas',
       titulo: 'Coleccionando panoramas',
       texto:
@@ -187,7 +185,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 3 • Fiestas',
       fecha: '25/12/2024',
       lugar: 'Tercera Navidad juntos',
-      emoji: '🎄',
+      icon: 'tree_xmas',
       fotoBase: 'fotos/anio3_navidad',
       titulo: 'Tercera Navidad y Año Nuevo',
       texto:
@@ -200,7 +198,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 4 • Aventura',
       fecha: 'Verano 2025',
       lugar: 'Rafting en el río',
-      emoji: '🚣',
+      icon: 'raft',
       fotoBase: 'fotos/anio4_rafting',
       titulo: 'Rafting de verano los dos juntos',
       texto:
@@ -211,18 +209,18 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 4 • Sueño Cumplido',
       fecha: '2025',
       lugar: 'OASIS Live',
-      emoji: '🎸',
+      icon: 'guitar',
       fotoBase: 'fotos/anio4_oasis',
       titulo: 'El concierto de OASIS',
       texto:
-        'El concierto que más esperaba en mi vida y del que estaba más emocionado… y tuve la suerte de vivirlo contigo al lado. Cantar esos temazos abrazados es un recuerdo que me voy a llevar para siempre.'
+        'El concierto que más esperaba en mi vida y del que estaba más emocionado... y tuve la suerte de vivirlo contigo al lado. Cantar esos temazos abrazados es un recuerdo que me voy a llevar para siempre.'
     },
     a4_emocion: {
       anio: 4,
       etiqueta: 'Año 4 • Música',
       fecha: '2025',
       lugar: 'Noche inolvidable',
-      emoji: '🌟',
+      icon: 'star',
       fotoBase: 'fotos/anio4_emocion',
       titulo: 'Viviendo sueños de la mano',
       texto:
@@ -233,20 +231,20 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 4 • Fiestas',
       fecha: '25/12/2025',
       lugar: 'Rumbo al quinto año',
-      emoji: '🎆',
+      icon: 'firework',
       fotoBase: 'fotos/anio4_navidad',
       titulo: 'Antes de nuestro gran paso',
       texto:
         'Otra Navidad y Año Nuevo juntos, ya sabiendo en el fondo que pronto empezaríamos la etapa más linda de todas.'
     },
 
-    // ==================== AÑO 5 (2026) ====================
+    // ==================== AÑO 5 (2026-2027) ====================
     a5_cabanita: {
       anio: 5,
       etiqueta: 'Año 5 • Nuestro Hogar',
       fecha: '2026',
       lugar: 'Nuestra cabañita en Osorno',
-      emoji: '🔑',
+      icon: 'key',
       fotoBase: 'fotos/anio5_cabanita',
       titulo: 'Nos mudamos juntos a Osorno',
       texto:
@@ -257,7 +255,7 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
       etiqueta: 'Año 5 • Gran Logro',
       fecha: '2026',
       lugar: 'Mi Titulación',
-      emoji: '🎓',
+      icon: 'gradcap',
       fotoBase: 'fotos/anio5_titulo',
       titulo: 'Me titulé y estuviste ahí para mí',
       texto:
@@ -265,94 +263,94 @@ Feliz Navidad, mi vida. Que vengan muchísimos años, conciertos, viajes y Navid
     },
     a5_siempre: {
       anio: 5,
-      etiqueta: 'Año 5 • Casi 5 Años',
-      fecha: '2026',
+      etiqueta: 'Año 5 • 5 Años Juntos',
+      fecha: '15/01/2027',
       lugar: 'Nuestra historia',
-      emoji: '❤️',
+      icon: 'heart',
       fotoBase: 'fotos/anio5_siempre',
       titulo: 'Hemos pasado de todo, siempre juntos',
       texto:
-        'Ya casi cumplimos 5 años. Hemos pasado de todo, pero aquí seguimos: eligiéndonos cada día, riéndonos como en el Domino\'s y construyendo una vida juntos.'
+        "Ya cumplimos 5 años juntos. Hemos pasado de todo, pero aquí seguimos: eligiéndonos cada día, riéndonos como en el Domino's y construyendo una vida juntos."
     },
     a5_navidad: {
       anio: 5,
-      etiqueta: 'Año 5 • Navidad en Casa',
-      fecha: '25/12/2026',
+      etiqueta: 'Año 5 • Aniversario en Casa',
+      fecha: '15/01/2027',
       lugar: 'Nuestra cabañita, Osorno',
-      emoji: '🎄',
+      icon: 'cake',
       fotoBase: 'fotos/anio5_navidad',
-      titulo: 'Navidad y Año Nuevo en nuestra cabañita',
+      titulo: 'Celebrando en nuestra cabañita',
       texto:
-        'Esta Navidad y Año Nuevo tienen un sabor distinto: los celebramos en nuestro propio rinconcito en Osorno. ¡Acércate a Nico junto al árbol de Navidad para tu sorpresa final!'
+        'Pasamos Navidad, Año Nuevo y ahora nuestros 5 años juntos en nuestro propio rinconcito en Osorno. ¡Acércate a hablar con Nico para abrir tu carta final!'
     }
   },
 
   /**
-   * Diálogos de Nico en cada año (antes y después de juntar los recuerdos del mapa).
+   * Diálogos de Nico en cada año (sin emojis Unicode).
    */
   dialogosNico: {
     1: {
       bienvenida: [
-        '¡Hola, Melly! Bienvenida a nuestro pequeño viaje por estos casi 5 años juntos ♥',
-        'Estamos en el Año 1: nuestra noche de estrellas en la playa y el Domino\'s Pizza de Osorno donde te pedí pololeo.',
+        '¡Hola, Melly! Bienvenida a nuestro pequeño viaje por estos 5 años juntos.',
+        "Estamos en el Año 1: nuestra noche de estrellas en la playa y el Domino's Pizza de Osorno donde te pedí pololeo.",
         'Recorre el mapa y toca los 5 recuerdos brillantes. Cuando los juntes todos, se abrirá el portal al Año 2.'
       ],
       faltan: [
-        'Todavía quedan recuerdos brillando en nuestro Año 1. ¡Explora la playa, el Domino\'s y la casita!'
+        "Todavía quedan recuerdos brillando en nuestro Año 1. ¡Explora la playa, el Domino's y la casita!"
       ],
       completo: [
-        '¡Juntaste todos los recuerdos del Año 1! Qué lindo acordarse de ese comienzo en la playa y el Domino\'s 🍕♥',
+        "¡Juntaste todos los recuerdos del Año 1! Qué lindo acordarse de ese comienzo en la playa y el Domino's.",
         'El portal dorado de la derecha ya está abierto. ¡Vamos al Año 2!'
       ]
     },
     2: {
       bienvenida: [
         '¡Llegamos al Año 2! Aquí empezó tu carrera de Fonoaudiología, uno de los momentos en que más orgulloso me sentí de ti.',
-        'También tuvimos lluvia, risas, lágrimas y peleas… pero siempre lo arreglamos todo. ¡Encuentra los 4 recuerdos!'
+        'También tuvimos lluvia, risas, lágrimas y peleas... pero siempre lo arreglamos todo. ¡Encuentra los 4 recuerdos!'
       ],
       faltan: [
         'Aún faltan algunos recuerdos del Año 2 por descubrir. Pasa por la facultad de Fonoaudiología y la banquita bajo la lluvia.'
       ],
       completo: [
-        '¡Completaste el Año 2! Cada etapa contigo nos hizo más fuertes. ¡Cruza el portal al Año 3 que se viene el rock! 🤘'
+        '¡Completaste el Año 2! Cada etapa contigo nos hizo más fuertes. ¡Cruza el portal al Año 3 que se viene el concierto!'
       ]
     },
     3: {
       bienvenida: [
-        '¡Bienvenida al Año 3! ¿Escuchas eso? ¡Es nuestro primer concierto juntos: Bring Me The Horizon! 🎸🔥',
+        '¡Bienvenida al Año 3! ¿Escuchas esa canción? ¡Es nuestro primer concierto juntos: Bring Me The Horizon!',
         'Entre ir de tu casa a la mía y saltar en BMTH, este año fue increíble. Junta los 4 recuerdos para seguir.'
       ],
       faltan: [
         '¡Faltan recuerdos en el Año 3! Revisa frente al escenario de BMTH y el camino entre nuestras casas.'
       ],
       completo: [
-        '¡Qué conciertazo fue BMTH contigo! Ya se abrió el portal al Año 4: prepárate para el río… y para el concierto más esperado.'
+        '¡Qué conciertazo fue BMTH contigo! Ya se abrió el portal al Año 4: prepárate para el río... y para el concierto más esperado.'
       ]
     },
     4: {
       bienvenida: [
-        '¡Año 4! A la izquierda está nuestro rafting de verano en el río, y a la derecha… ¡el escenario de OASIS! 🎸✨',
+        '¡Año 4! A la izquierda está nuestro rafting de verano en el río, y a la derecha... ¡el escenario de OASIS!',
         'No sabes lo feliz que me hizo vivir ese concierto contigo. Explora los 4 recuerdos de este año.'
       ],
       faltan: [
         'Todavía quedan recuerdos por recoger entre la balsa de rafting y el estadio de OASIS.'
       ],
       completo: [
-        '¡Completaste el Año 4! Rafting y OASIS juntos… qué nivel de año. Ahora cruza el portal hacia nuestro lugar favorito: el Año 5 🏡'
+        '¡Completaste el Año 4! Rafting y OASIS juntos... qué nivel de año. Ahora cruza el portal hacia nuestro lugar favorito: el Año 5.'
       ]
     },
     5: {
       bienvenida: [
-        '¡Bienvenida a nuestra cabañita en Osorno, amor! ♥ Aquí estamos cumpliendo casi 5 años juntos.',
-        'Recorre los 4 recuerdos de este año (nuestra mudanza, mi titulación y nuestra Navidad aquí) y luego vuelve a hablar conmigo junto al árbol.'
+        '¡Bienvenida a nuestra cabañita en Osorno, amor! Aquí estamos celebrando nuestros 5 años juntos.',
+        'Recorre los 4 recuerdos de este año (nuestra mudanza, mi titulación y nuestra historia aquí) y luego vuelve a hablar conmigo.'
       ],
       faltan: [
-        'Recoge primero los 4 recuerdos de nuestra cabañita en Osorno y vuelve conmigo junto al árbol de Navidad para abrir tu carta ♥'
+        'Recoge primero los 4 recuerdos de nuestra cabañita en Osorno y vuelve a hablar conmigo para abrir tu carta de aniversario.'
       ],
       completo: [
-        '¡Encontraste todos los recuerdos de nuestros casi 5 años, Melly! 🎄✨',
-        'Desde esa noche mirando las estrellas hasta hoy en nuestra cabañita en Osorno… gracias por caminar cada paso conmigo.',
-        'Feliz Navidad, amor. Aquí tienes mi carta para ti ♥'
+        '¡Encontraste todos los recuerdos de nuestros 5 años, Melly!',
+        'Desde esa noche mirando las estrellas hasta hoy en nuestra cabañita en Osorno... gracias por caminar cada paso conmigo.',
+        'Felices 5 años juntos, amor. Aquí tienes mi carta para ti.'
       ]
     }
   }

@@ -1,6 +1,7 @@
 /**
  * Motor principal RPG 2D Top-Down — "Nuestros 5 Años" (Nico & Melly)
  * Soporta celular (joystick virtual + tap para caminar + botón acción) y PC (WASD/flechas + Espacio).
+ * 100% íconos pixel art (sin emojis Unicode).
  */
 (function () {
   const WORLD_W = 704;
@@ -24,6 +25,7 @@
   const btnAlbum = document.getElementById('btn-album');
   const btnMapSelect = document.getElementById('btn-map-select');
   const btnAudio = document.getElementById('btn-audio');
+  const audioIconSlot = document.getElementById('audio-icon-slot');
 
   const chapterBanner = document.getElementById('chapter-banner');
   const chapterYearText = document.getElementById('chapter-year-text');
@@ -48,7 +50,7 @@
   const polaroidBadge = document.getElementById('polaroid-badge');
   const polaroidImg = document.getElementById('polaroid-img');
   const polaroidPlaceholder = document.getElementById('polaroid-placeholder');
-  const placeholderEmoji = document.getElementById('placeholder-emoji');
+  const placeholderIcon = document.getElementById('placeholder-icon');
   const placeholderCaption = document.getElementById('placeholder-caption');
   const polaroidDate = document.getElementById('polaroid-date');
   const polaroidLocation = document.getElementById('polaroid-location');
@@ -72,6 +74,15 @@
   const letterSignature = document.getElementById('letter-signature');
   const btnCloseLetter = document.getElementById('btn-close-letter');
   const btnLetterAlbum = document.getElementById('btn-letter-album');
+
+  // Inicializar todos los íconos pixel art estáticos del DOM
+  function hydratePixelIcons() {
+    document.querySelectorAll('[data-px-icon]').forEach((el) => {
+      const iconName = el.getAttribute('data-px-icon');
+      const size = Number(el.getAttribute('data-px-size') || 18);
+      el.innerHTML = window.PixelIcons.toSvg(iconName, size);
+    });
+  }
 
   // Estado del juego
   const state = {
@@ -185,7 +196,7 @@
     const songTitle = window.AudioEngine.getTrackTitle(map.anio);
     chapterYearText.textContent = `AÑO ${map.anio}`;
     chapterTitleText.textContent = map.nombre;
-    chapterSubText.textContent = songTitle ? `${map.subtitulo}  •  ♪ ${songTitle}` : map.subtitulo;
+    chapterSubText.textContent = songTitle ? `${map.subtitulo}  •  Sonando: ${songTitle}` : map.subtitulo;
     chapterBanner.classList.remove('hidden');
     clearTimeout(bannerTimeout);
     bannerTimeout = setTimeout(() => {
@@ -204,14 +215,14 @@
   // ==================== PARTÍCULAS Y CLIMA ====================
   function initWeatherParticles(weather) {
     state.particles = [];
-    const count = weather === 'rain' ? 65 : weather === 'snow' ? 55 : 36;
+    const count = weather === 'rain' ? 68 : weather === 'snow' ? 58 : 38;
     for (let i = 0; i < count; i++) {
       state.particles.push({
         x: Math.random() * WORLD_W,
         y: Math.random() * WORLD_H,
-        vx: weather === 'rain' ? -1.4 : (Math.random() - 0.5) * 0.5,
-        vy: weather === 'rain' ? 5.2 + Math.random() * 2 : weather === 'snow' ? 0.6 + Math.random() * 0.9 : (Math.random() - 0.5) * 0.4,
-        size: weather === 'snow' ? 2 + Math.random() * 2.5 : 2 + Math.random() * 1.5,
+        vx: weather === 'rain' ? -1.4 : (Math.random() - 0.5) * 0.45,
+        vy: weather === 'rain' ? 5.2 + Math.random() * 2 : weather === 'snow' ? 0.55 + Math.random() * 0.85 : (Math.random() - 0.5) * 0.35,
+        size: weather === 'snow' ? 2 + Math.random() * 2 : 2,
         phase: Math.random() * Math.PI * 2,
         color:
           weather === 'concert_bmth'
@@ -259,7 +270,6 @@
       window.AudioEngine.setYear(year);
       showChapterBanner(map);
 
-      // Si es la primera vez que entra a este año, Nico le da la bienvenida tras un instante
       if (!state.greetedYears.has(year)) {
         state.greetedYears.add(year);
         saveProgress();
@@ -325,7 +335,6 @@
   function advanceDialogue() {
     if (!state.dialogue.active) return;
     const full = state.dialogue.lines[state.dialogue.index] || '';
-    // Si aún está escribiendo, completar la línea entera de inmediato
     if (state.dialogue.charIndex < full.length) {
       clearInterval(state.dialogue.timer);
       state.dialogue.timer = null;
@@ -350,10 +359,10 @@
   dialogueBox.addEventListener('click', advanceDialogue);
 
   // ==================== MODAL POLAROID (CON AUTO-DETECCIÓN DE FOTO) ====================
-  function loadPhotoWithFallback(fotoBase, emoji, titulo) {
+  function loadPhotoWithFallback(fotoBase, iconKey, titulo) {
     polaroidImg.classList.add('hidden');
     polaroidPlaceholder.classList.remove('hidden');
-    placeholderEmoji.textContent = emoji || '💖';
+    placeholderIcon.innerHTML = window.PixelIcons.toSvg(iconKey || 'heart', 64);
     placeholderCaption.textContent = titulo;
 
     if (!fotoBase) return;
@@ -392,7 +401,7 @@
     polaroidLocation.textContent = rec.lugar;
     polaroidTitle.textContent = rec.titulo;
     polaroidText.textContent = rec.texto;
-    loadPhotoWithFallback(rec.fotoBase, rec.emoji, rec.titulo);
+    loadPhotoWithFallback(rec.fotoBase, rec.icon, rec.titulo);
 
     memoryModal.dataset.justCompletedYear = '';
     if (wasNew && !fromAlbum) {
@@ -418,10 +427,10 @@
           saveProgress();
         }
         window.AudioEngine.sfxPortal();
-        showToast(`✨ ¡Año ${state.year} completado! Se abrió el portal al Año ${map.portal.nextYear} →`, 4000);
+        showToast(`¡Año ${state.year} completado! Se abrió el portal al Año ${map.portal.nextYear} ->`, 4000);
       } else if (state.year === 5) {
         window.AudioEngine.sfxPortal();
-        showToast('🎄 ¡Juntaste todos los recuerdos! Habla con Nico junto al árbol de Navidad ♥', 4500);
+        showToast('¡Juntaste todos los recuerdos! Habla con Nico para abrir tu carta final.', 4500);
       }
     }
   }
@@ -440,8 +449,9 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `album-item ${found ? 'found' : 'locked'}`;
+      const iconSvg = window.PixelIcons.toSvg(found ? rec.icon : 'lock', 34);
       card.innerHTML = `
-        <div class="album-emoji">${found ? rec.emoji : '🔒'}</div>
+        <div class="album-emoji">${iconSvg}</div>
         <div class="album-year">Año ${rec.anio}</div>
         <div class="album-name">${found ? rec.titulo : 'Por descubrir...'}</div>
       `;
@@ -470,12 +480,14 @@
       const row = document.createElement('button');
       row.type = 'button';
       row.className = `map-row ${y === state.year ? 'current' : ''} ${unlocked ? '' : 'locked'}`;
+      const statusSvg = window.PixelIcons.toSvg(unlocked ? 'sparkle' : 'lock', 18);
+      const starSvg = window.PixelIcons.toSvg('star', 14);
       row.innerHTML = `
         <div>
-          <div class="map-row-title">${unlocked ? '✨' : '🔒'} ${map.tituloPill} — ${map.nombre}</div>
+          <div class="map-row-title title-with-icon">${statusSvg}<span>${map.tituloPill} — ${map.nombre}</span></div>
           <div class="map-row-sub">${unlocked ? map.subtitulo : 'Completa el año anterior para desbloquear'}</div>
         </div>
-        <div class="map-row-badge">${stats.found}/${stats.total} ★</div>
+        <div class="map-row-badge btn-with-icon"><span>${stats.found}/${stats.total}</span>${starSvg}</div>
       `;
       if (unlocked) {
         row.addEventListener('click', () => {
@@ -511,7 +523,7 @@
   btnAudio.addEventListener('click', () => {
     window.AudioEngine.unlock();
     const isMuted = window.AudioEngine.toggleMute();
-    btnAudio.textContent = isMuted ? '🔇' : '🔊';
+    audioIconSlot.innerHTML = window.PixelIcons.toSvg(isMuted ? 'sound_off' : 'sound_on', 20);
   });
 
   // ==================== INTERACCIÓN ====================
@@ -522,23 +534,20 @@
     let best = null;
     let bestDist = INTERACT_RADIUS;
 
-    // 1. Recuerdos
     for (const r of map.recuerdos) {
       const d = Math.hypot(px - r.x, py - r.y);
       if (d < bestDist) {
         bestDist = d;
-        best = { type: 'memory', data: r, dist: d, label: 'VER', hint: 'Toca ✨ para abrir este recuerdo' };
+        best = { type: 'memory', data: r, dist: d, label: 'VER', hint: 'Toca VER para abrir este recuerdo' };
       }
     }
 
-    // 2. Nico
     const dNico = Math.hypot(px - map.nico.x, py - map.nico.y);
     if (dNico < bestDist) {
       bestDist = dNico;
-      best = { type: 'nico', data: map.nico, dist: dNico, label: 'HABLAR', hint: 'Toca ✨ para hablar con Nico' };
+      best = { type: 'nico', data: map.nico, dist: dNico, label: 'HABLAR', hint: 'Toca HABLAR para conversar con Nico' };
     }
 
-    // 3. Portal
     if (map.portal) {
       const dPortal = Math.hypot(px - map.portal.x, py - map.portal.y);
       if (dPortal < bestDist + 8) {
@@ -548,7 +557,7 @@
           data: map.portal,
           dist: dPortal,
           label: 'IR',
-          hint: stats.complete ? `Toca ✨ para viajar al Año ${map.portal.nextYear}` : 'Encuentra todos los recuerdos primero'
+          hint: stats.complete ? `Toca IR para viajar al Año ${map.portal.nextYear}` : 'Encuentra todos los recuerdos primero'
         };
       }
     }
@@ -593,7 +602,7 @@
         window.AudioEngine.sfxPortal();
         loadYear(t.data.nextYear, true);
       } else {
-        showToast(`Te faltan ${stats.total - stats.found} recuerdos en este año para abrir el portal ✨`);
+        showToast(`Te faltan ${stats.total - stats.found} recuerdos en este año para abrir el portal.`);
       }
     }
   }
@@ -697,7 +706,6 @@
     const map = currentMap();
     let clickedInteract = null;
 
-    // Verificar si tocó directamente un recuerdo, Nico o el portal
     for (const r of map.recuerdos) {
       if (Math.hypot(wx - r.x, wy - r.y) < 34) {
         clickedInteract = { type: 'memory', data: r };
@@ -773,7 +781,6 @@
       const mx = vx * norm * PLAYER_SPEED;
       const my = vy * norm * PLAYER_SPEED;
 
-      // Actualizar dirección
       if (Math.abs(mx) > Math.abs(my)) {
         state.player.dir = mx < 0 ? 'left' : 'right';
       } else {
@@ -805,7 +812,6 @@
       state.player.walkFrame = 0;
     }
 
-    // Actualizar objetivo cercano para botón de acción
     state.nearbyTarget = findNearbyTarget();
     if (state.nearbyTarget) {
       btnAction.classList.add('ready');
@@ -831,7 +837,6 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
 
-    // Zoom cómodo para celular (vertical u horizontal) y PC
     const minSide = Math.min(w, h);
     state.camera.scale = Math.max(1.15, Math.min(2.15, minSide / 290));
   }
@@ -880,18 +885,17 @@
         ctx.lineTo(p.x - 3, p.y + 9);
         ctx.stroke();
       } else if (weather === 'snow') {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.round(p.size), Math.round(p.size));
       } else {
         const a = 0.35 + Math.sin(state.tick * 0.08 + p.phase) * 0.45;
         ctx.fillStyle = p.color;
         ctx.globalAlpha = Math.max(0.1, a);
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
     }
     ctx.globalAlpha = 1;
 
-    // Fuegos artificiales de celebración en el Año 5
     if (state.celebrating && state.tick % 42 === 0) {
       spawnFirework(190 + Math.random() * 320, 70 + Math.random() * 110);
     }
@@ -903,7 +907,7 @@
       f.life--;
       ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
       ctx.fillStyle = f.color;
-      ctx.fillRect(f.x, f.y, 3, 3);
+      ctx.fillRect(Math.round(f.x), Math.round(f.y), 3, 3);
       if (f.life <= 0) state.fireworks.splice(i, 1);
     }
     ctx.restore();
@@ -922,7 +926,7 @@
     ctx.scale(state.camera.scale, state.camera.scale);
     ctx.translate(-Math.round(state.camera.x), -Math.round(state.camera.y));
 
-    // 1. Suelo y fondo del mapa
+    // 1. Suelo y fondo texturizado 16-bit
     map.bgDraw(ctx, WORLD_W, WORLD_H, state.tick);
 
     // 2. Edificios / Landmarks
@@ -930,23 +934,27 @@
       window.Sprites.drawLandmark(ctx, lm, state.tick);
     }
 
-    // 3. Indicador de destino si tocó el mapa para caminar
+    // 3. Indicador pixel art de destino si tocó el mapa para caminar
     if (state.player.tapTarget) {
-      ctx.strokeStyle = 'rgba(255, 209, 102, 0.75)';
+      const tx = Math.round(state.player.tapTarget.x);
+      const ty = Math.round(state.player.tapTarget.y);
+      const r = 5 + Math.round(Math.sin(state.tick * 0.2) * 2);
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(
-        state.player.tapTarget.x,
-        state.player.tapTarget.y,
-        6 + Math.sin(state.tick * 0.2) * 2,
-        0,
-        Math.PI * 2
-      );
-      ctx.stroke();
+      ctx.strokeRect(tx - r, ty - r, r * 2, r * 2);
     }
 
-    // 4. Entidades ordenadas por profundidad Y (árboles, recuerdos, portal, Nico, Melly)
+    // 4. Entidades ordenadas por profundidad Y
     const drawList = [];
+
+    if (Array.isArray(map.lamps)) {
+      for (const lp of map.lamps) {
+        drawList.push({
+          y: lp.y,
+          draw: () => window.Sprites.drawLamp(ctx, lp.x, lp.y, state.tick)
+        });
+      }
+    }
 
     for (const tr of map.trees) {
       drawList.push({
@@ -968,11 +976,10 @@
       const collected = state.foundMemories.has(r.id);
       drawList.push({
         y: r.y,
-        draw: () => window.Sprites.drawMemoryOrb(ctx, r.x, r.y, state.tick, collected, rec ? rec.emoji : '★')
+        draw: () => window.Sprites.drawMemoryOrb(ctx, r.x, r.y, state.tick, collected, rec ? rec.icon : 'star')
       });
     }
 
-    // Nico mirando suavemente hacia Melly cuando está cerca
     let nicoDir = 'down';
     const dnx = state.player.x - map.nico.x;
     const dny = state.player.y - map.nico.y;
@@ -984,14 +991,16 @@
       y: map.nico.y,
       draw: () => {
         window.Sprites.drawNico(ctx, map.nico.x, map.nico.y, nicoDir, state.tick, 1);
-        // Nombre sobre Nico + corazón cuando el año 5 está listo
-        ctx.fillStyle = 'rgba(20, 15, 38, 0.78)';
-        ctx.fillRect(map.nico.x - 16, map.nico.y - 44, 32, 11);
+        ctx.fillStyle = 'rgba(20, 15, 38, 0.85)';
+        ctx.fillRect(map.nico.x - 16, map.nico.y - 45, 32, 12);
         ctx.fillStyle = '#ffd166';
         ctx.font = 'bold 8px Fredoka, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(state.year === 5 && stats.complete ? 'Nico ♥' : 'Nico', map.nico.x, map.nico.y - 36);
+        ctx.fillText('Nico', map.nico.x, map.nico.y - 36);
         ctx.textAlign = 'left';
+        if (state.year === 5 && stats.complete) {
+          window.PixelIcons.drawOnCanvas(ctx, 'heart', map.nico.x, map.nico.y - 54 + Math.sin(state.tick * 0.12) * 2, 1);
+        }
       }
     });
 
@@ -1005,7 +1014,7 @@
     drawList.sort((a, b) => a.y - b.y);
     for (const item of drawList) item.draw();
 
-    // 5. Clima / estrellas / lluvia / nieve / fuegos artificiales
+    // 5. Clima y fuegos artificiales
     drawWeather(map);
 
     ctx.restore();
@@ -1045,7 +1054,7 @@
   btnStart.addEventListener('click', () => beginGame(false));
   btnContinue.addEventListener('click', () => beginGame(true));
 
-  // Arranque inicial
+  hydratePixelIcons();
   resizeCanvas();
   const hasSave = loadSave();
   if (hasSave) {

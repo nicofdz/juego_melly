@@ -17,7 +17,11 @@
   <section id="title-screen" class="overlay-screen active" aria-label="Pantalla de inicio">
     <div class="title-stars" aria-hidden="true"></div>
     <div class="title-card">
-      <div class="title-badge">🎄 REGALO DE NAVIDAD • 2026 🎄</div>
+      <div class="title-badge">
+        <span data-px-icon="heart" data-px-size="14"></span>
+        <span>ANIVERSARIO 5 AÑOS • 15/01/2027</span>
+        <span data-px-icon="heart" data-px-size="14"></span>
+      </div>
       <div class="title-avatars" aria-hidden="true">
         <canvas id="title-canvas" width="160" height="72"></canvas>
       </div>
@@ -28,12 +32,15 @@
         desde las estrellas en la playa y Domino's Pizza, hasta nuestra cabañita en Osorno.
       </p>
       <div class="title-actions">
-        <button id="btn-start" class="btn-primary btn-pulse">▶ Comenzar Aventura</button>
-        <button id="btn-continue" class="btn-secondary hidden">↻ Continuar donde quedé</button>
+        <button id="btn-start" class="btn-primary btn-pulse btn-with-icon">
+          <span data-px-icon="play" data-px-size="16"></span>
+          <span>Comenzar Aventura</span>
+        </button>
+        <button id="btn-continue" class="btn-secondary hidden">Continuar donde quedé</button>
       </div>
       <p class="controls-hint">
-        📱 Celular: usa el joystick o toca donde quieras caminar<br />
-        💻 PC: flechas / WASD y Espacio para interactuar
+        Celular: usa el joystick o toca donde quieras caminar<br />
+        PC: flechas o WASD y Espacio para interactuar
       </p>
     </div>
   </section>
@@ -50,12 +57,18 @@
       </div>
       <div class="hud-right">
         <div id="hud-progress" class="hud-pill progress-pill" title="Recuerdos encontrados en este año">
-          <span class="star-icon">★</span>
+          <span data-px-icon="star" data-px-size="15"></span>
           <span id="hud-count">0/5</span>
         </div>
-        <button id="btn-album" class="hud-icon-btn" title="Álbum de Recuerdos" aria-label="Abrir Álbum">📸</button>
-        <button id="btn-map-select" class="hud-icon-btn" title="Viajar entre Años" aria-label="Mapa de Años">🗺️</button>
-        <button id="btn-audio" class="hud-icon-btn" title="Música y sonidos" aria-label="Activar o silenciar música">🔊</button>
+        <button id="btn-album" class="hud-icon-btn" title="Álbum de Recuerdos" aria-label="Abrir Álbum">
+          <span data-px-icon="camera" data-px-size="20"></span>
+        </button>
+        <button id="btn-map-select" class="hud-icon-btn" title="Viajar entre Años" aria-label="Mapa de Años">
+          <span data-px-icon="map" data-px-size="20"></span>
+        </button>
+        <button id="btn-audio" class="hud-icon-btn" title="Música y sonidos" aria-label="Activar o silenciar música">
+          <span id="audio-icon-slot" data-px-icon="sound_on" data-px-size="20"></span>
+        </button>
       </div>
     </header>
 
@@ -71,7 +84,8 @@
 
     <!-- BURBUJA FLOTANTE DE INTERACCIÓN -->
     <div id="interact-hint" class="hidden">
-      <span id="interact-hint-text">Toca ✨ para recordar</span>
+      <span data-px-icon="sparkle" data-px-size="14"></span>
+      <span id="interact-hint-text">Toca el botón para recordar</span>
     </div>
 
     <!-- CONTROLES MÓVILES -->
@@ -83,7 +97,7 @@
       </div>
 
       <button id="btn-action" class="action-btn" aria-label="Interactuar">
-        <span class="action-icon">✨</span>
+        <span class="action-icon" id="action-icon-slot" data-px-icon="sparkle" data-px-size="26"></span>
         <span class="action-label" id="action-label">VER</span>
       </button>
     </div>
@@ -96,7 +110,7 @@
       <div class="dialogue-body">
         <div class="dialogue-speaker" id="dialogue-speaker">Nico</div>
         <p class="dialogue-text" id="dialogue-text"></p>
-        <div class="dialogue-next">Toca para continuar ▼</div>
+        <div class="dialogue-next">Toca para continuar [v]</div>
       </div>
     </section>
 
@@ -111,7 +125,7 @@
       <div class="polaroid-photo-frame">
         <img id="polaroid-img" alt="Foto del recuerdo" class="hidden" />
         <div id="polaroid-placeholder" class="polaroid-placeholder">
-          <div class="placeholder-emoji" id="placeholder-emoji">🍕</div>
+          <div class="placeholder-icon" id="placeholder-icon"></div>
           <div class="placeholder-caption" id="placeholder-caption">Recuerdo desbloqueado</div>
         </div>
       </div>
@@ -123,7 +137,10 @@
         <h2 id="polaroid-title" class="polaroid-title">Título del recuerdo</h2>
         <p id="polaroid-text" class="polaroid-text"></p>
       </div>
-      <button id="btn-close-memory" class="btn-primary polaroid-btn">Guardar en el corazón ♥</button>
+      <button id="btn-close-memory" class="btn-primary polaroid-btn btn-with-icon">
+        <span>Guardar en el corazón</span>
+        <span data-px-icon="heart" data-px-size="16"></span>
+      </button>
     </div>
   </div>
 
@@ -132,10 +149,13 @@
     <div class="sheet-card">
       <div class="sheet-header">
         <div>
-          <h2 id="album-title">📸 Álbum de Nuestros 5 Años</h2>
+          <h2 id="album-title" class="title-with-icon">
+            <span data-px-icon="camera" data-px-size="20"></span>
+            <span>Álbum de Nuestros 5 Años</span>
+          </h2>
           <p id="album-subtitle" class="sheet-sub">0 de 21 recuerdos descubiertos</p>
         </div>
-        <button id="btn-close-album" class="close-x" aria-label="Cerrar álbum">✕</button>
+        <button id="btn-close-album" class="close-x" aria-label="Cerrar álbum">X</button>
       </div>
       <div id="album-grid" class="album-grid"></div>
     </div>
@@ -146,31 +166,44 @@
     <div class="sheet-card compact">
       <div class="sheet-header">
         <div>
-          <h2 id="map-modal-title">🗺️ Viajar por Nuestros Años</h2>
+          <h2 id="map-modal-title" class="title-with-icon">
+            <span data-px-icon="map" data-px-size="20"></span>
+            <span>Viajar por Nuestros Años</span>
+          </h2>
           <p class="sheet-sub">Puedes volver a visitar cualquier año que hayas desbloqueado</p>
         </div>
-        <button id="btn-close-map" class="close-x" aria-label="Cerrar selector de años">✕</button>
+        <button id="btn-close-map" class="close-x" aria-label="Cerrar selector de años">X</button>
       </div>
       <div id="map-list" class="map-list"></div>
     </div>
   </div>
 
-  <!-- MODAL CARTA FINAL DE NAVIDAD -->
+  <!-- MODAL CARTA FINAL DE ANIVERSARIO -->
   <div id="letter-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="letter-title">
     <div class="letter-card">
-      <div class="letter-wax">🎄</div>
-      <div class="letter-date" id="letter-date">Osorno, 25/12/2026</div>
-      <h2 id="letter-title" class="letter-title">Para mi Melly, en nuestra Navidad juntos</h2>
+      <div class="letter-wax">
+        <span data-px-icon="heart" data-px-size="26"></span>
+      </div>
+      <div class="letter-date" id="letter-date">Osorno, 15/01/2027</div>
+      <h2 id="letter-title" class="letter-title">Para mi Melly, en nuestros 5 años juntos</h2>
       <div id="letter-body" class="letter-body"></div>
-      <div class="letter-signature" id="letter-signature">Con todo mi amor, Nico ♥</div>
+      <div class="letter-signature" id="letter-signature">Con todo mi amor, Nico</div>
       <div class="letter-actions">
-        <button id="btn-letter-album" class="btn-secondary">📸 Ver Álbum Completo</button>
-        <button id="btn-close-letter" class="btn-primary">Seguir en nuestra cabañita 🏡</button>
+        <button id="btn-letter-album" class="btn-secondary btn-with-icon">
+          <span data-px-icon="camera" data-px-size="18"></span>
+          <span>Ver Álbum Completo</span>
+        </button>
+        <button id="btn-close-letter" class="btn-primary btn-with-icon">
+          <span data-px-icon="house" data-px-size="18"></span>
+          <span>Seguir en nuestra cabañita</span>
+        </button>
       </div>
     </div>
   </div>
 
   <!-- SCRIPTS EN ORDEN (funciona tanto en servidor web como abriendo index.html directo) -->
+  <script src="js/pixel_icons.js"></script>
+  <script src="js/textures.js"></script>
   <script src="js/historia.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/sprites.js"></script>
