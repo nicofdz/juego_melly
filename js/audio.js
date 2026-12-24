@@ -1,10 +1,10 @@
 /**
  * Motor de audio retro 8-bit / 16-bit (MP3 real + respaldo sintetizado Web Audio API).
  *
- * Cómo funciona:
- * - Si el año tiene un MP3 en `TRACKS[year].mp3` y el archivo carga bien, reproduce ese MP3 en loop.
- * - Si falta el MP3 (por ejemplo 2025 o 2026 mientras los agregas en casa), usa automáticamente
- *   el sintetizador 8-bit integrado para que nunca quede en silencio.
+ * - Usa un único elemento <audio> persistente para evitar bloqueos de autoplay en celulares (iOS/Android)
+ *   al cambiar de mapa entre años, con fade-in suave en cada transición.
+ * - Reproduce los MP3 reales de audios/2022, audios/2023 y audios/2024.
+ * - Si falta un MP3 (ej. 2025 o 2026 mientras los agregas), cae automáticamente al sintetizador 8-bit.
  */
 window.AudioEngine = (function () {
   let ctx = null;
@@ -12,10 +12,17 @@ window.AudioEngine = (function () {
   let currentYear = 1;
   let musicTimer = null;
   let stepIndex = 0;
-  let bgmAudio = null;
+  let fadeTimer = null;
   let activeMode = 'none'; // 'mp3' | 'synth' | 'none'
+  let loadSeq = 0;
 
-  const BGM_VOLUME = 0.38;
+  const BGM_VOLUME = 0.40;
+  const FADE_MS = 700;
+
+  // Único reproductor persistente (clave para iOS Safari / Android al cambiar de mapa)
+  const bgmAudio = new Audio();
+  bgmAudio.loop = true;
+  bgmAudio.preload = 'auto';
 
   function midiToFreq(m) {
     return 440 * Math.pow(2, (m - 69) / 12);
@@ -105,8 +112,8 @@ window.AudioEngine = (function () {
       ]
     },
     4: {
-      title: 'Steal My Girl / Año 4 (8-bit)',
-      // Cuando agregues un MP3 para 2025, guárdalo en audios/2025/musica.mp3 o cambia esta ruta:
+      title: 'Año 4 — 2025 (8-bit)',
+      // Cuando agregues el MP3 de 2025 (ej. Oasis 8-bit), ponlo aquí o en audios/2025/musica.mp3:
       mp3: 'audios/2025/musica.mp3',
       tempo: 210,
       leadWave: 'square',
@@ -145,8 +152,8 @@ window.AudioEngine = (function () {
       ]
     },
     5: {
-      title: 'Night Changes / Año 5 (8-bit)',
-      // Cuando agregues un MP3 para 2026, guárdalo en audios/2026/musica.mp3 o cambia esta ruta:
+      title: 'Año 5 — 2026/2027 (8-bit)',
+      // Cuando agregues el MP3 de 2026/2027, ponlo aquí o en audios/2026/musica.mp3:
       mp3: 'audios/2026/musica.mp3',
       tempo: 270,
       leadWave: 'triangle',
@@ -216,6 +223,35 @@ window.AudioEngine = (function () {
     osc.stop(now + duration + 0.025);
   }
 
+  function clearFade() {
+    if (fadeTimer) {
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+  }
+
+  function fadeInBgm() {
+    clearFade();
+    if (muted) {
+      bgmAudio.volume = 0;
+      return;
+    }
+    bgmAudio.volume = 0.01;
+    const steps = 14;
+    const stepMs = Math.max(20, Math.round(FADE_MS / steps));
+    let n = 0;
+    fadeTimer = setInterval(() => {
+      n++;
+      if (muted || activeMode !== 'mp3') {
+        clearFade();
+        bgmAudio.volume = muted ? 0 : BGM_VOLUME;
+        return;
+      }
+      bgmAudio.volume = Math.min(BGM_VOLUME, (BGM_VOLUME * n) / steps);
+      if (n >= steps) clearFade();
+    }, stepMs);
+  }
+
   function stopSynth() {
     if (musicTimer) {
       clearInterval(musicTimer);
@@ -224,13 +260,13 @@ window.AudioEngine = (function () {
   }
 
   function stopMp3() {
-    if (bgmAudio) {
-      bgmAudio.pause();
+    clearFade();
+    bgmAudio.onerror = null;
+    bgmAudio.onplaying = null;
+    bgmAudio.pause();
+    try {
       bgmAudio.currentTime = 0;
-      bgmAudio.oncanplaythrough = null;
-      bgmAudio.onerror = null;
-      bgmAudio = null;
-    }
+    } catch (_) {}
   }
 
   function stopAllMusic() {
@@ -271,31 +307,31 @@ window.AudioEngine = (function () {
 
   function startMusic(year) {
     currentYear = year || 1;
+    const seq = ++loadSeq;
     stopAllMusic();
     const track = TRACKS[currentYear] || TRACKS[1];
 
     if (track.mp3) {
-      const audio = new Audio(encodeURI(track.mp3));
-      audio.loop = true;
-      audio.volume = muted ? 0 : BGM_VOLUME;
-      bgmAudio = audio;
       activeMode = 'mp3';
+      bgmAudio.volume = muted ? 0 : 0.01;
+      bgmAudio.src = encodeURI(track.mp3);
 
-      let fellBack = false;
-      const fallbackToSynth = () => {
-        if (fellBack || bgmAudio !== audio) return;
-        fellBack = true;
+      bgmAudio.onerror = () => {
+        if (seq !== loadSeq) return;
         stopMp3();
         startSynth(currentYear);
       };
 
-      audio.onerror = fallbackToSynth;
+      bgmAudio.onplaying = () => {
+        if (seq !== loadSeq) return;
+        fadeInBgm();
+      };
 
-      const playPromise = audio.play();
+      const playPromise = bgmAudio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // Si falló porque el archivo no existe, onerror dispara el fallback;
-          // si fue bloqueo de autoplay, se reanudará en unlock().
+          // Si falló porque no existe el archivo, onerror activa el sintetizador;
+          // si fue bloqueo de autoplay, unlock() lo reanudará al primer toque.
         });
       }
     } else {
@@ -306,7 +342,7 @@ window.AudioEngine = (function () {
   return {
     unlock() {
       ensureContext();
-      if (bgmAudio && !muted && bgmAudio.paused) {
+      if (activeMode === 'mp3' && !muted && bgmAudio.paused && bgmAudio.src) {
         bgmAudio.play().catch(() => {});
       }
     },
@@ -321,10 +357,11 @@ window.AudioEngine = (function () {
     },
     toggleMute() {
       muted = !muted;
+      clearFade();
       if (!muted) ensureContext();
-      if (bgmAudio) {
+      if (activeMode === 'mp3') {
         bgmAudio.volume = muted ? 0 : BGM_VOLUME;
-        if (!muted && bgmAudio.paused) {
+        if (!muted && bgmAudio.paused && bgmAudio.src) {
           bgmAudio.play().catch(() => {});
         }
       }
