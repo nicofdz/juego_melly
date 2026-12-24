@@ -228,18 +228,26 @@ window.Sprites = (function () {
     if (who === 'Nico') {
       grad.addColorStop(0, '#2a4a6e');
       grad.addColorStop(1, '#18243d');
+    } else if (who === 'Pizzero') {
+      grad.addColorStop(0, '#006491');
+      grad.addColorStop(1, '#0b2540');
     } else {
       grad.addColorStop(0, '#73294d');
       grad.addColorStop(1, '#36162b');
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // Estrellitas pixel art sutiles en el fondo del retrato
     px(ctx, 6, 8, 2, 2, 'rgba(255,240,180,0.5)');
     px(ctx, 46, 12, 2, 2, 'rgba(255,240,180,0.5)');
 
     if (who === 'Nico') {
       drawNico(ctx, 28, 63, 'down', 0, 1.8);
+    } else if (who === 'Pizzero') {
+      ctx.save();
+      ctx.translate(28, 63);
+      ctx.scale(1.8, 1.8);
+      drawPizzero(ctx, 0, 0, 0);
+      ctx.restore();
     } else {
       drawMelly(ctx, 28, 63, 'down', 0, 1.8);
     }
@@ -948,14 +956,196 @@ window.Sprites = (function () {
       // Alfombrilla de entrada en la puerta
       px(ctx, x + 150, y + 206, 52, 16, '#8d5524');
       px(ctx, x + 154, y + 209, 44, 10, '#c68642');
+    } else if (kind === 'dominos_room') {
+      // Interior completo del Domino's Pizza Osorno (x: 112, y: 64, w: 480, h: 376)
+      // Sombra exterior y paredes perimetrales
+      px(ctx, x - 4, y - 4, 488, 384, '#0f0c1c');
+      // Piso ajedrezado
+      window.Textures.fillPattern(ctx, 'dominos_floor', x + 14, y + 66, 452, 296);
+
+      // Pared trasera del local (estuco crema + franja azul y roja de Domino's)
+      px(ctx, x + 14, y + 12, 452, 54, '#efe4d6');
+      px(ctx, x + 14, y + 12, 452, 14, '#005b85');
+      px(ctx, x + 14, y + 26, 452, 4, '#e31837');
+      // Paredes laterales e inferior con salida al centro
+      px(ctx, x, y, 480, 14, '#1b263b');
+      px(ctx, x, y, 14, 376, '#1b263b');
+      px(ctx, x + 466, y, 14, 376, '#1b263b');
+      px(ctx, x, y + 362, 198, 14, '#1b263b');
+      px(ctx, x + 282, y + 362, 198, 14, '#1b263b');
+
+      // Cartel Menú iluminado en la pared trasera
+      px(ctx, x + 152, y + 32, 176, 28, '#122238');
+      px(ctx, x + 154, y + 34, 172, 24, '#1b3556');
+      // Logo dominó en el menú
+      px(ctx, x + 160, y + 40, 8, 8, '#e31837');
+      px(ctx, x + 168, y + 40, 8, 8, '#0078ae');
+      px(ctx, x + 163, y + 43, 2, 2, '#fff');
+      px(ctx, x + 170, y + 41, 2, 2, '#fff');
+      px(ctx, x + 173, y + 45, 2, 2, '#fff');
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 8px Fredoka, sans-serif';
+      ctx.fillText("DOMINO'S OSORNO", x + 182, y + 44);
+      ctx.fillStyle = '#e2f1ff';
+      ctx.font = '7px Fredoka, sans-serif';
+      ctx.fillText('PIZZA - PALITOS DE AJO - BEBIDA', x + 182, y + 54);
+
+      // Horno de pizzas a ladrillo con fuego animado (arriba-izquierda)
+      px(ctx, x + 28, y + 34, 96, 54, '#24171a');
+      px(ctx, x + 30, y + 36, 92, 50, '#9c4235');
+      for (let hy = y + 44; hy < y + 82; hy += 8) {
+        px(ctx, x + 30, hy, 92, 1, '#752d23');
+      }
+      px(ctx, x + 46, y + 54, 60, 28, '#1a1114');
+      const ovenF = 10 + Math.round(Math.sin(tick * 0.22) * 3);
+      px(ctx, x + 54, y + 80 - ovenF, 44, ovenF, '#e85d04');
+      px(ctx, x + 62, y + 80 - Math.round(ovenF * 0.7), 28, Math.round(ovenF * 0.7), '#ffd166');
+      // Brillo cálido del horno
+      const og = ctx.createRadialGradient(x + 76, y + 72, 4, x + 76, y + 72, 62);
+      og.addColorStop(0, 'rgba(255, 165, 70, 0.25)');
+      og.addColorStop(1, 'rgba(255, 165, 70, 0)');
+      ctx.fillStyle = og;
+      ctx.fillRect(x + 14, y + 32, 130, 100);
+
+      // Máquina dispensadora de bebidas (arriba-derecha)
+      px(ctx, x + 364, y + 34, 82, 54, '#1b1e2e');
+      px(ctx, x + 366, y + 36, 78, 50, '#cbd5e1');
+      px(ctx, x + 370, y + 40, 70, 16, '#005b85');
+      // 4 dispensadores de colores (Cola, Sprite, Fanta, Pap)
+      const sodas = ['#3b1d14', '#4ade80', '#fb923c', '#facc15'];
+      sodas.forEach((sc, idx) => {
+        px(ctx, x + 374 + idx * 16, y + 44, 12, 8, sc);
+        px(ctx, x + 378 + idx * 16, y + 58, 4, 8, '#334155');
+      });
+      px(ctx, x + 370, y + 74, 70, 8, '#475569');
+
+      // Mesón principal azul/blanco de pedidos
+      px(ctx, x + 132, y + 98, 224, 34, '#161b2e');
+      px(ctx, x + 134, y + 100, 220, 12, '#e2e8f0'); // cubierta mesón
+      px(ctx, x + 134, y + 112, 220, 18, '#005b85'); // frente azul
+      px(ctx, x + 134, y + 112, 220, 3, '#e31837');  // franja roja
+      // Caja registradora + pila de cajas de pizza
+      px(ctx, x + 150, y + 90, 26, 18, '#334155');
+      px(ctx, x + 154, y + 93, 18, 7, '#7dd3fc');
+      // Pila de cajas de Domino's
+      for (let c = 0; c < 3; c++) {
+        px(ctx, x + 310, y + 96 - c * 4, 28, 12, '#fff8ee');
+        px(ctx, x + 310, y + 106 - c * 4, 28, 2, '#cbd5e1');
+        px(ctx, x + 318, y + 99 - c * 4, 6, 4, '#e31837');
+        px(ctx, x + 324, y + 99 - c * 4, 6, 4, '#0078ae');
+      }
+
+      // Mesas de comedor con manteles a cuadros (izquierda y derecha - la mesa de Nico y Melly!)
+      const drawDiningTable = (tx, ty, hasOrder) => {
+        // Bancos / sillas
+        px(ctx, tx - 14, ty + 8, 12, 26, '#7f4f24');
+        px(ctx, tx - 12, ty + 10, 8, 22, '#c83e4d');
+        px(ctx, tx + 66, ty + 8, 12, 26, '#7f4f24');
+        px(ctx, tx + 68, ty + 10, 8, 22, '#c83e4d');
+        // Mesa
+        px(ctx, tx - 2, ty - 2, 68, 44, '#1b1226');
+        px(ctx, tx, ty, 64, 40, '#fff8ee');
+        for (let mx = 0; mx < 64; mx += 8) {
+          for (let my = 0; my < 40; my += 8) {
+            if (((mx / 8) + (my / 8)) % 2 === 0) {
+              px(ctx, tx + mx, ty + my, 8, 8, '#e63946');
+            }
+          }
+        }
+        // Si ya armó su pedido, mostrar la pizza + palitos de ajo + bebida sobre la mesa
+        if (hasOrder) {
+          // Caja con pizza
+          px(ctx, tx + 8, ty + 6, 26, 26, '#f4e6d2');
+          px(ctx, tx + 11, ty + 9, 20, 20, '#f4c56a');
+          px(ctx, tx + 14, ty + 12, 3, 3, '#d62828');
+          px(ctx, tx + 22, ty + 14, 3, 3, '#d62828');
+          px(ctx, tx + 17, ty + 20, 3, 3, '#d62828');
+          // Palitos de ajo
+          px(ctx, tx + 38, ty + 7, 20, 14, '#fff8ee');
+          px(ctx, tx + 40, ty + 9, 16, 3, '#e09f3e');
+          px(ctx, tx + 40, ty + 13, 16, 3, '#e09f3e');
+          px(ctx, tx + 40, ty + 17, 16, 3, '#e09f3e');
+          // Bebida
+          px(ctx, tx + 44, ty + 24, 9, 11, '#3a86ff');
+          px(ctx, tx + 46, ty + 22, 5, 3, '#ffffff');
+          px(ctx, tx + 48, ty + 19, 2, 4, '#e63946');
+        }
+      };
+
+      drawDiningTable(x + 48, y + 204, false);
+      drawDiningTable(x + 350, y + 204, Boolean(lm.orderDone));
+      drawDiningTable(x + 48, y + 286, false);
+
+      // Alfombrilla de SALIDA abajo al centro
+      px(ctx, x + 200, y + 354, 80, 20, '#9e2a2b');
+      px(ctx, x + 204, y + 357, 72, 14, '#e63946');
+      ctx.fillStyle = '#fff8ee';
+      ctx.font = 'bold 8px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SALIR', x + 240, y + 367);
+      ctx.textAlign = 'left';
     }
 
+    ctx.restore();
+  }
+
+  /**
+   * Dibuja al pizzero de Domino's detrás del mesón (gorra azul + polera Domino's).
+   */
+  function drawPizzero(ctx, x, y, tick) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const bob = Math.sin(tick * 0.08) > 0.5 ? -1 : 0;
+    const outline = '#1b1226';
+
+    // Cuerpo uniforme azul Domino's + delantal blanco
+    px(ctx, -8, -17 + bob, 16, 12, outline);
+    px(ctx, -7, -16 + bob, 14, 10, '#006491');
+    px(ctx, -4, -14 + bob, 8, 8, '#f8fafc');
+    px(ctx, -2, -12 + bob, 2, 2, '#e31837');
+    px(ctx, 0, -12 + bob, 2, 2, '#0078ae');
+
+    // Cabeza + sonrisa
+    px(ctx, -7, -29 + bob, 14, 12, outline);
+    px(ctx, -6, -28 + bob, 12, 10, '#f4c7a7');
+    px(ctx, -4, -23 + bob, 2, 3, '#1e1428');
+    px(ctx, 2, -23 + bob, 2, 3, '#1e1428');
+    px(ctx, -2, -20 + bob, 4, 1, '#b56a5b');
+
+    // Gorra azul Domino's con visera roja
+    px(ctx, -8, -33 + bob, 16, 6, outline);
+    px(ctx, -7, -32 + bob, 14, 4, '#006491');
+    px(ctx, -7, -28 + bob, 14, 2, '#e31837');
+    px(ctx, -2, -31 + bob, 4, 2, '#ffffff');
+    ctx.restore();
+  }
+
+  /**
+   * Dibuja una marca/puerta interactiva en el suelo (ENTRAR / SALIR).
+   */
+  function drawDoorMarker(ctx, door, tick) {
+    const { x, y, badge } = door;
+    ctx.save();
+    const bob = Math.round(Math.sin(tick * 0.1) * 2);
+    // Tapete brillante
+    ctx.fillStyle = 'rgba(255, 209, 102, 0.34)';
+    ctx.fillRect(x - 16, y - 6, 32, 12);
+    // Cartelito pixel art encima
+    px(ctx, x - 28, y - 26 + bob, 56, 14, '#161026');
+    px(ctx, x - 27, y - 25 + bob, 54, 12, '#005b85');
+    px(ctx, x - 27, y - 25 + bob, 54, 2, '#ffd166');
+    ctx.fillStyle = '#fff9f0';
+    ctx.font = 'bold 8px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(badge || 'ENTRAR', x, y - 16 + bob);
     ctx.restore();
   }
 
   return {
     drawMelly,
     drawNico,
+    drawPizzero,
+    drawDoorMarker,
     drawPortrait,
     drawTitleAvatars,
     drawMemoryOrb,

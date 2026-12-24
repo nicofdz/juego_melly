@@ -91,13 +91,76 @@ window.MAPAS = {
       { x: 355, y: 66, w: 136, h: 78 },
       { x: 545, y: 100, w: 76, h: 56 }
     ],
+    doors: [
+      {
+        x: 423,
+        y: 152,
+        label: 'ENTRAR',
+        badge: 'ENTRAR',
+        hint: "Toca ENTRAR para pasar al Domino's Pizza",
+        targetMap: 'dominos_interior',
+        spawnX: 352,
+        spawnY: 394
+      }
+    ],
     recuerdos: [
       { id: 'a1_playa', x: 106, y: 224 },
       { id: 'a1_instagram', x: 196, y: 392 },
-      { id: 'a1_dominos', x: 410, y: 178 },
       { id: 'a1_familia', x: 584, y: 186 },
       { id: 'a1_navidad', x: 565, y: 432 }
     ]
+  },
+
+  dominos_interior: {
+    anio: 1,
+    esInterior: true,
+    tituloPill: "Año 1 • Domino's Pizza",
+    nombre: "Domino's Pizza Osorno",
+    subtitulo: 'Acércate al mesón para armar tu pizza, palitos de ajo y bebida',
+    spawn: { x: 352, y: 394 },
+    nico: { x: 438, y: 294 },
+    pizzero: { x: 352, y: 164 },
+    counterTrigger: {
+      x: 352,
+      y: 212,
+      label: 'PEDIR',
+      hint: 'Toca PEDIR para armar tu pizza, palitos de ajo y bebida'
+    },
+    portal: null,
+    weather: 'none',
+    bgDraw(ctx, w, h) {
+      ctx.fillStyle = '#120d21';
+      ctx.fillRect(0, 0, w, h);
+    },
+    landmarks: [
+      { kind: 'dominos_room', x: 112, y: 64 }
+    ],
+    lamps: [],
+    trees: [],
+    colliders: [
+      { x: 0, y: 0, w: 704, h: 164 },     // Borde norte + pared trasera + horno/dispensador
+      { x: 0, y: 0, w: 126, h: 512 },     // Pared oeste
+      { x: 578, y: 0, w: 126, h: 512 },   // Pared este
+      { x: 0, y: 426, w: 310, h: 90 },    // Pared sur izquierda
+      { x: 394, y: 426, w: 310, h: 90 },  // Pared sur derecha
+      { x: 244, y: 162, w: 224, h: 36 },  // Mesón de pedidos
+      { x: 152, y: 266, w: 80, h: 46 },   // Mesa izquierda arriba
+      { x: 152, y: 348, w: 80, h: 46 },   // Mesa izquierda abajo
+      { x: 454, y: 266, w: 82, h: 46 }    // Mesa derecha (mesa de Nico y Melly)
+    ],
+    doors: [
+      {
+        x: 352,
+        y: 420,
+        label: 'SALIR',
+        badge: 'SALIR',
+        hint: 'Toca SALIR para volver a Osorno',
+        targetMap: 1,
+        spawnX: 423,
+        spawnY: 172
+      }
+    ],
+    recuerdos: []
   },
 
   2: {

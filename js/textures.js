@@ -239,6 +239,22 @@ window.Textures = (function () {
       g.fillRect(14, 18, 2, 2);
       g.fillRect(48, 38, 2, 2);
     });
+
+    // 12. Piso ajedrezado cálido interior Domino's Pizza
+    cache.dominos_floor = createTile(32, 32, (g, w, h) => {
+      g.fillStyle = '#f2e6d8';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#d9c5b2';
+      g.fillRect(0, 0, 16, 16);
+      g.fillRect(16, 16, 16, 16);
+      // Brillo sutil y junta de cerámica
+      g.fillStyle = '#fff5ea';
+      g.fillRect(17, 1, 14, 2);
+      g.fillRect(1, 17, 14, 2);
+      g.fillStyle = 'rgba(70, 45, 35, 0.16)';
+      g.fillRect(0, 15, w, 1);
+      g.fillRect(15, 0, 1, h);
+    });
   }
 
   buildAll();

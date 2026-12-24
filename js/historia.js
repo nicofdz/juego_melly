@@ -293,13 +293,13 @@ Feliz quinto aniversario, mi vida. Que vengan muchísimos años, conciertos, via
       bienvenida: [
         '¡Hola, Melly! Bienvenida a nuestro pequeño viaje por estos 5 años juntos.',
         "Estamos en el Año 1: nuestra noche de estrellas en la playa y el Domino's Pizza de Osorno donde te pedí pololeo.",
-        'Recorre el mapa y toca los 5 recuerdos brillantes. Cuando los juntes todos, se abrirá el portal al Año 2.'
+        "Recorre el mapa para juntar los recuerdos brillantes y entra al Domino's Pizza para hacer nuestro pedido juntos."
       ],
       faltan: [
-        "Todavía quedan recuerdos brillando en nuestro Año 1. ¡Explora la playa, el Domino's y la casita!"
+        "Todavía quedan recuerdos en nuestro Año 1. ¡Explora la playa, entra al Domino's Pizza a pedir nuestra pizza y pasa por la casita!"
       ],
       completo: [
-        "¡Juntaste todos los recuerdos del Año 1! Qué lindo acordarse de ese comienzo en la playa y el Domino's.",
+        "¡Juntaste todos los recuerdos del Año 1! Qué lindo acordarse de esa pizza con palitos de ajo en el Domino's.",
         'El portal dorado de la derecha ya está abierto. ¡Vamos al Año 2!'
       ]
     },

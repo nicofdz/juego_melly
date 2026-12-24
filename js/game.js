@@ -89,9 +89,11 @@
     started: false,
     tick: 0,
     year: 1,
+    mapKey: 1,
     maxYearUnlocked: 1,
     foundMemories: new Set(),
     greetedYears: new Set(),
+    dominosDone: false,
     celebrating: false,
     player: {
       x: 112,
@@ -136,9 +138,15 @@
       }
       if (typeof data.year === 'number' && window.MAPAS[data.year]) {
         state.year = data.year;
+        state.mapKey = data.year;
       }
       if (Array.isArray(data.greetedYears)) {
         state.greetedYears = new Set(data.greetedYears);
+      }
+      if (typeof data.dominosDone === 'boolean') {
+        state.dominosDone = data.dominosDone;
+      } else if (state.foundMemories.has('a1_dominos')) {
+        state.dominosDone = true;
       }
       return state.foundMemories.size > 0 || state.year > 1;
     } catch (_) {
@@ -154,7 +162,8 @@
           year: state.year,
           maxYearUnlocked: state.maxYearUnlocked,
           foundMemories: Array.from(state.foundMemories),
-          greetedYears: Array.from(state.greetedYears)
+          greetedYears: Array.from(state.greetedYears),
+          dominosDone: state.dominosDone
         })
       );
     } catch (_) {}
@@ -162,13 +171,15 @@
 
   // ==================== HELPERS DE MAPA Y PROGRESO ====================
   function currentMap() {
-    return window.MAPAS[state.year];
+    return window.MAPAS[state.mapKey] || window.MAPAS[state.year];
   }
 
   function getYearStats(year) {
-    const map = window.MAPAS[year];
-    const total = map.recuerdos.length;
-    const found = map.recuerdos.filter((r) => state.foundMemories.has(r.id)).length;
+    const ids = Object.keys(window.HISTORIA.recuerdos).filter(
+      (id) => window.HISTORIA.recuerdos[id].anio === year
+    );
+    const total = ids.length;
+    const found = ids.filter((id) => state.foundMemories.has(id)).length;
     return { found, total, complete: found >= total };
   }
 
@@ -176,6 +187,7 @@
     return (
       !state.started ||
       state.dialogue.active ||
+      (window.DominosGame && window.DominosGame.isOpen()) ||
       !memoryModal.classList.contains('hidden') ||
       !albumModal.classList.contains('hidden') ||
       !mapModal.classList.contains('hidden') ||
@@ -215,6 +227,7 @@
   // ==================== PARTÍCULAS Y CLIMA ====================
   function initWeatherParticles(weather) {
     state.particles = [];
+    if (!weather || weather === 'none') return;
     const count = weather === 'rain' ? 68 : weather === 'snow' ? 58 : 38;
     for (let i = 0; i < count; i++) {
       state.particles.push({
@@ -252,30 +265,42 @@
     }
   }
 
-  // ==================== CARGAR MAPA ====================
-  function loadYear(year, withFade = true) {
+  // ==================== CARGAR MAPA / INTERIOR ====================
+  function enterMap(mapKey, customSpawn = null, withFade = true) {
     const doSwitch = () => {
-      state.year = year;
-      if (year > state.maxYearUnlocked) state.maxYearUnlocked = year;
-      const map = currentMap();
-      state.player.x = map.spawn.x;
-      state.player.y = map.spawn.y;
-      state.player.dir = 'down';
+      const targetMap = window.MAPAS[mapKey];
+      if (!targetMap) return;
+      state.mapKey = mapKey;
+      state.year = targetMap.anio;
+      if (state.year > state.maxYearUnlocked) state.maxYearUnlocked = state.year;
+
+      state.player.x = customSpawn ? customSpawn.x : targetMap.spawn.x;
+      state.player.y = customSpawn ? customSpawn.y : targetMap.spawn.y;
+      state.player.dir = targetMap.esInterior ? 'up' : 'down';
       state.player.tapTarget = null;
       state.player.tapInteract = null;
       state.celebrating = false;
-      initWeatherParticles(map.weather);
+      initWeatherParticles(targetMap.weather);
       updateHud();
       saveProgress();
-      window.AudioEngine.setYear(year);
-      showChapterBanner(map);
+      window.AudioEngine.setYear(state.year);
+      showChapterBanner(targetMap);
 
-      if (!state.greetedYears.has(year)) {
-        state.greetedYears.add(year);
+      if (mapKey === 'dominos_interior' && !state.dominosDone) {
+        setTimeout(() => {
+          if (state.mapKey === 'dominos_interior' && !isUiBlocked()) {
+            openDialogue('Nico', [
+              "¡Llegamos al Domino's Pizza de Osorno!",
+              'Acércate al mesón con el pizzero para armar nuestra pizza con palitos de ajo y bebida. Yo te espero en nuestra mesita.'
+            ]);
+          }
+        }, 700);
+      } else if (!targetMap.esInterior && !state.greetedYears.has(state.year)) {
+        state.greetedYears.add(state.year);
         saveProgress();
         setTimeout(() => {
-          if (state.year === year && !isUiBlocked()) {
-            const dlg = window.HISTORIA.dialogosNico[year];
+          if (state.mapKey === state.year && !isUiBlocked()) {
+            const dlg = window.HISTORIA.dialogosNico[state.year];
             if (dlg && dlg.bienvenida) {
               openDialogue('Nico', dlg.bienvenida);
             }
@@ -295,7 +320,11 @@
       setTimeout(() => {
         fadeCurtain.classList.remove('active');
       }, 180);
-    }, 360);
+    }, 320);
+  }
+
+  function loadYear(year, withFade = true) {
+    enterMap(year, null, withFade);
   }
 
   // ==================== DIÁLOGOS ESTILO RPG ====================
@@ -420,14 +449,15 @@
     memoryModal.dataset.justCompletedYear = '';
 
     if (completedYear && completedYear === state.year) {
-      const map = currentMap();
-      if (map.portal) {
-        if (map.portal.nextYear > state.maxYearUnlocked) {
-          state.maxYearUnlocked = map.portal.nextYear;
+      const yearMap = window.MAPAS[state.year];
+      if (yearMap && yearMap.portal) {
+        if (yearMap.portal.nextYear > state.maxYearUnlocked) {
+          state.maxYearUnlocked = yearMap.portal.nextYear;
           saveProgress();
         }
         window.AudioEngine.sfxPortal();
-        showToast(`¡Año ${state.year} completado! Se abrió el portal al Año ${map.portal.nextYear} ->`, 4000);
+        const extra = currentMap().esInterior ? " Sal del local y cruza" : ' Se abrió';
+        showToast(`¡Año ${state.year} completado!${extra} el portal al Año ${yearMap.portal.nextYear} ->`, 4200);
       } else if (state.year === 5) {
         window.AudioEngine.sfxPortal();
         showToast('¡Juntaste todos los recuerdos! Habla con Nico para abrir tu carta final.', 4500);
@@ -492,7 +522,7 @@
       if (unlocked) {
         row.addEventListener('click', () => {
           mapModal.classList.add('hidden');
-          if (y !== state.year) loadYear(y, true);
+          if (y !== state.mapKey) loadYear(y, true);
         });
       }
       mapList.appendChild(row);
@@ -542,6 +572,36 @@
       }
     }
 
+    if (map.counterTrigger) {
+      const dCtr = Math.hypot(px - map.counterTrigger.x, py - map.counterTrigger.y);
+      if (dCtr < bestDist + 10) {
+        bestDist = dCtr;
+        best = {
+          type: 'dominos_counter',
+          data: map.counterTrigger,
+          dist: dCtr,
+          label: map.counterTrigger.label,
+          hint: map.counterTrigger.hint
+        };
+      }
+    }
+
+    if (Array.isArray(map.doors)) {
+      for (const door of map.doors) {
+        const dDoor = Math.hypot(px - door.x, py - door.y);
+        if (dDoor < bestDist + 6) {
+          bestDist = dDoor;
+          best = {
+            type: 'door',
+            data: door,
+            dist: dDoor,
+            label: door.label,
+            hint: door.hint
+          };
+        }
+      }
+    }
+
     const dNico = Math.hypot(px - map.nico.x, py - map.nico.y);
     if (dNico < bestDist) {
       bestDist = dNico;
@@ -577,7 +637,57 @@
 
     if (t.type === 'memory') {
       openMemoryModal(t.data.id, false);
+    } else if (t.type === 'door') {
+      window.AudioEngine.sfxPortal();
+      enterMap(t.data.targetMap, { x: t.data.spawnX, y: t.data.spawnY }, true);
+    } else if (t.type === 'dominos_counter') {
+      openDialogue(
+        'Pizzero',
+        [
+          state.dominosDone
+            ? "¡Hola de nuevo! ¿Quieren armar otra pizza con palitos de ajo y bebida en Domino's Osorno?"
+            : "¡Bienvenidos a Domino's Pizza Osorno! Arma tu pizza, prepara los palitos de ajo y sirve tu bebida."
+        ],
+        () => {
+          window.DominosGame.open((summary) => {
+            const wasFirst = !state.dominosDone;
+            state.dominosDone = true;
+            saveProgress();
+            window.AudioEngine.sfxCelebration();
+            const ingredientesTxt = summary.toppings.join(', ');
+            openDialogue(
+              'Nico',
+              wasFirst
+                ? [
+                    `¡Qué rica se ve esa pizza con ${ingredientesTxt}, palitos de ajo calentitos y ${summary.drink}!`,
+                    'Entre risas, pizza y conversación en esta mesita me armé de valor y te pregunté si querías pololear conmigo...',
+                    '¡Y dijiste que sí! Ese día cambió mi vida para siempre.'
+                  ]
+                : [
+                    `¡Otra tremenda pizza con ${ingredientesTxt}, palitos de ajo y ${summary.drink}! Nunca falla nuestro panorama en el Domino's.`
+                  ],
+              () => {
+                openMemoryModal('a1_dominos', !wasFirst);
+              }
+            );
+          });
+        }
+      );
     } else if (t.type === 'nico') {
+      if (state.mapKey === 'dominos_interior') {
+        if (state.dominosDone) {
+          openDialogue(
+            'Nico',
+            ['¡Nuestra primera cita en el Domino\'s con pizza, palitos de ajo y bebida! ¿Quieres volver a ver este recuerdo?'],
+            () => openMemoryModal('a1_dominos', true)
+          );
+        } else {
+          openDialogue('Nico', [
+            'Acércate al mesón de arriba para armar nuestra pizza con palitos de ajo y bebida. ¡Aquí te espero en la mesita!'
+          ]);
+        }
+        return;
+      }
       const stats = getYearStats(state.year);
       const dlg = window.HISTORIA.dialogosNico[state.year];
       if (stats.complete) {
@@ -619,7 +729,8 @@
       e.preventDefault();
     }
     if (k === 'escape') {
-      if (!memoryModal.classList.contains('hidden')) closeMemoryModal();
+      if (window.DominosGame && window.DominosGame.isOpen()) window.DominosGame.close();
+      else if (!memoryModal.classList.contains('hidden')) closeMemoryModal();
       else if (!albumModal.classList.contains('hidden')) albumModal.classList.add('hidden');
       else if (!mapModal.classList.contains('hidden')) mapModal.classList.add('hidden');
       else if (!letterModal.classList.contains('hidden')) letterModal.classList.add('hidden');
@@ -710,6 +821,17 @@
       if (Math.hypot(wx - r.x, wy - r.y) < 34) {
         clickedInteract = { type: 'memory', data: r };
         break;
+      }
+    }
+    if (!clickedInteract && map.counterTrigger && Math.hypot(wx - map.counterTrigger.x, wy - (map.counterTrigger.y - 26)) < 44) {
+      clickedInteract = { type: 'dominos_counter', data: map.counterTrigger };
+    }
+    if (!clickedInteract && Array.isArray(map.doors)) {
+      for (const door of map.doors) {
+        if (Math.hypot(wx - door.x, wy - door.y) < 34) {
+          clickedInteract = { type: 'door', data: door };
+          break;
+        }
       }
     }
     if (!clickedInteract && Math.hypot(wx - map.nico.x, wy - (map.nico.y - 12)) < 34) {
@@ -931,7 +1053,33 @@
 
     // 2. Edificios / Landmarks
     for (const lm of map.landmarks) {
-      window.Sprites.drawLandmark(ctx, lm, state.tick);
+      if (lm.kind === 'dominos_room') {
+        window.Sprites.drawLandmark(ctx, { ...lm, orderDone: state.dominosDone }, state.tick);
+      } else {
+        window.Sprites.drawLandmark(ctx, lm, state.tick);
+      }
+    }
+
+    // 2b. Puertas interactivas (ENTRAR / SALIR) y pizzero de Domino's
+    if (Array.isArray(map.doors)) {
+      for (const door of map.doors) {
+        window.Sprites.drawDoorMarker(ctx, door, state.tick);
+      }
+    }
+    if (map.pizzero) {
+      window.Sprites.drawPizzero(ctx, map.pizzero.x, map.pizzero.y, state.tick);
+      if (map.counterTrigger) {
+        const bob = Math.round(Math.sin(state.tick * 0.1) * 2);
+        ctx.fillStyle = '#161026';
+        ctx.fillRect(map.pizzero.x - 30, map.pizzero.y - 48 + bob, 60, 14);
+        ctx.fillStyle = '#e31837';
+        ctx.fillRect(map.pizzero.x - 29, map.pizzero.y - 47 + bob, 58, 12);
+        ctx.fillStyle = '#fff9f0';
+        ctx.font = 'bold 8px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PEDIR AQUI', map.pizzero.x, map.pizzero.y - 38 + bob);
+        ctx.textAlign = 'left';
+      }
     }
 
     // 3. Indicador pixel art de destino si tocó el mapa para caminar
@@ -1040,10 +1188,14 @@
     window.AudioEngine.unlock();
     if (!continueSaved) {
       state.year = 1;
+      state.mapKey = 1;
       state.maxYearUnlocked = 1;
       state.foundMemories = new Set();
       state.greetedYears = new Set();
+      state.dominosDone = false;
       saveProgress();
+    } else {
+      state.mapKey = state.year;
     }
     state.started = true;
     titleScreen.classList.add('fade-out');

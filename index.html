@@ -201,6 +201,27 @@
     </div>
   </div>
 
+  <!-- MODAL MINIJUEGO DOMINO'S PIZZA -->
+  <div id="dominos-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dominos-modal-title">
+    <div class="sheet-card dominos-card">
+      <div class="sheet-header">
+        <div>
+          <div class="dominos-step-badge" id="dominos-step-badge">PASO 1 DE 3 • ARMA TU PIZZA</div>
+          <h2 id="dominos-modal-title" class="title-with-icon">
+            <span data-px-icon="pizza" data-px-size="20"></span>
+            <span>Pedido en Domino's Osorno</span>
+          </h2>
+        </div>
+        <button id="btn-close-dominos" class="close-x" aria-label="Cerrar minijuego">X</button>
+      </div>
+      <div class="dominos-stage">
+        <canvas id="dominos-canvas" width="240" height="156"></canvas>
+      </div>
+      <div id="dominos-controls" class="dominos-controls"></div>
+      <button id="btn-dominos-next" class="btn-primary dominos-next-btn" disabled>Agrega salsa, queso y 2+ ingredientes</button>
+    </div>
+  </div>
+
   <!-- SCRIPTS EN ORDEN (funciona tanto en servidor web como abriendo index.html directo) -->
   <script src="js/pixel_icons.js"></script>
   <script src="js/textures.js"></script>
@@ -208,6 +229,7 @@
   <script src="js/audio.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/mapas.js"></script>
+  <script src="js/dominos_game.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
