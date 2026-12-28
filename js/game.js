@@ -47,8 +47,13 @@
   const dialogueText = document.getElementById('dialogue-text');
 
   const memoryModal = document.getElementById('memory-modal');
+  const polaroidFrame = document.getElementById('polaroid-frame');
   const polaroidBadge = document.getElementById('polaroid-badge');
   const polaroidImg = document.getElementById('polaroid-img');
+  const btnPhotoPrev = document.getElementById('btn-photo-prev');
+  const btnPhotoNext = document.getElementById('btn-photo-next');
+  const polaroidCounter = document.getElementById('polaroid-counter');
+  const polaroidPhotoCaption = document.getElementById('polaroid-photo-caption');
   const polaroidPlaceholder = document.getElementById('polaroid-placeholder');
   const placeholderIcon = document.getElementById('placeholder-icon');
   const placeholderCaption = document.getElementById('placeholder-caption');
@@ -57,6 +62,11 @@
   const polaroidTitle = document.getElementById('polaroid-title');
   const polaroidText = document.getElementById('polaroid-text');
   const btnCloseMemory = document.getElementById('btn-close-memory');
+
+  const photoLightbox = document.getElementById('photo-lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const btnCloseLightbox = document.getElementById('btn-close-lightbox');
 
   const albumModal = document.getElementById('album-modal');
   const albumSubtitle = document.getElementById('album-subtitle');
@@ -387,31 +397,134 @@
 
   dialogueBox.addEventListener('click', advanceDialogue);
 
-  // ==================== MODAL POLAROID (CON AUTO-DETECCIÓN DE FOTO) ====================
-  function loadPhotoWithFallback(fotoBase, iconKey, titulo) {
+  // ==================== MODAL POLAROID + CARRUSEL DE FOTOS ====================
+  const carousel = {
+    fotos: [],
+    index: 0,
+    touchStartX: 0
+  };
+
+  function hideCarouselControls() {
+    btnPhotoPrev.classList.add('hidden');
+    btnPhotoNext.classList.add('hidden');
+    polaroidCounter.classList.add('hidden');
+    polaroidPhotoCaption.classList.add('hidden');
+  }
+
+  function showCarouselSlide(idx) {
+    if (!carousel.fotos.length) return;
+    carousel.index = (idx + carousel.fotos.length) % carousel.fotos.length;
+    const item = carousel.fotos[carousel.index];
+    const src = typeof item === 'string' ? item : item.src;
+    const caption = typeof item === 'string' ? '' : (item.caption || '');
+
+    polaroidImg.src = encodeURI(src);
+    polaroidImg.classList.remove('hidden');
+    polaroidPlaceholder.classList.add('hidden');
+
+    if (carousel.fotos.length > 1) {
+      btnPhotoPrev.classList.remove('hidden');
+      btnPhotoNext.classList.remove('hidden');
+      polaroidCounter.textContent = `${carousel.index + 1} / ${carousel.fotos.length}`;
+      polaroidCounter.classList.remove('hidden');
+      // Precargar la foto siguiente para que deslizar sea instantáneo
+      const nextItem = carousel.fotos[(carousel.index + 1) % carousel.fotos.length];
+      const nextSrc = typeof nextItem === 'string' ? nextItem : nextItem.src;
+      if (nextSrc) {
+        const preload = new Image();
+        preload.src = encodeURI(nextSrc);
+      }
+    } else {
+      btnPhotoPrev.classList.add('hidden');
+      btnPhotoNext.classList.add('hidden');
+      polaroidCounter.classList.add('hidden');
+    }
+
+    if (caption) {
+      polaroidPhotoCaption.textContent = caption;
+      polaroidPhotoCaption.classList.remove('hidden');
+    } else {
+      polaroidPhotoCaption.classList.add('hidden');
+    }
+  }
+
+  function loadPhotoWithFallback(rec) {
     polaroidImg.classList.add('hidden');
     polaroidPlaceholder.classList.remove('hidden');
-    placeholderIcon.innerHTML = window.PixelIcons.toSvg(iconKey || 'heart', 64);
-    placeholderCaption.textContent = titulo;
+    hideCarouselControls();
+    placeholderIcon.innerHTML = window.PixelIcons.toSvg(rec.icon || 'heart', 64);
+    placeholderCaption.textContent = rec.titulo;
+    carousel.fotos = [];
+    carousel.index = 0;
 
-    if (!fotoBase) return;
+    // 1) Si el recuerdo tiene arreglo `fotos` (carrusel real)
+    if (Array.isArray(rec.fotos) && rec.fotos.length > 0) {
+      carousel.fotos = rec.fotos;
+      showCarouselSlide(0);
+      return;
+    }
+
+    // 2) Fallback por nombre base único (para años sin carpeta aún)
+    if (!rec.fotoBase) return;
     const exts = ['.jpg', '.jpeg', '.png', '.webp', '.JPG', '.PNG'];
     let idx = 0;
 
     function tryNext() {
       if (idx >= exts.length) return;
-      const src = fotoBase + exts[idx++];
+      const src = rec.fotoBase + exts[idx++];
       const probe = new Image();
       probe.onload = () => {
-        polaroidImg.src = src;
-        polaroidImg.classList.remove('hidden');
-        polaroidPlaceholder.classList.add('hidden');
+        carousel.fotos = [{ src, caption: '' }];
+        showCarouselSlide(0);
       };
       probe.onerror = tryNext;
-      probe.src = src;
+      probe.src = encodeURI(src);
     }
     tryNext();
   }
+
+  btnPhotoPrev.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.AudioEngine.sfxBlip(false);
+    showCarouselSlide(carousel.index - 1);
+  });
+
+  btnPhotoNext.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.AudioEngine.sfxBlip(true);
+    showCarouselSlide(carousel.index + 1);
+  });
+
+  polaroidFrame.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches.length === 1) {
+      carousel.touchStartX = e.touches[0].clientX;
+    }
+  }, { passive: true });
+
+  polaroidFrame.addEventListener('touchend', (e) => {
+    if (carousel.fotos.length <= 1 || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - carousel.touchStartX;
+    if (Math.abs(dx) > 36) {
+      window.AudioEngine.sfxBlip(dx < 0);
+      showCarouselSlide(carousel.index + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  polaroidImg.addEventListener('click', () => {
+    if (!polaroidImg.src || polaroidImg.classList.contains('hidden')) return;
+    lightboxImg.src = polaroidImg.src;
+    lightboxCaption.textContent = polaroidPhotoCaption.textContent || polaroidTitle.textContent;
+    photoLightbox.classList.remove('hidden');
+  });
+
+  function closeLightbox() {
+    photoLightbox.classList.add('hidden');
+  }
+
+  btnCloseLightbox.addEventListener('click', closeLightbox);
+  photoLightbox.addEventListener('click', (e) => {
+    if (e.target === photoLightbox) closeLightbox();
+  });
 
   function openMemoryModal(memoryId, fromAlbum = false) {
     const rec = window.HISTORIA.recuerdos[memoryId];
@@ -430,7 +543,7 @@
     polaroidLocation.textContent = rec.lugar;
     polaroidTitle.textContent = rec.titulo;
     polaroidText.textContent = rec.texto;
-    loadPhotoWithFallback(rec.fotoBase, rec.icon, rec.titulo);
+    loadPhotoWithFallback(rec);
 
     memoryModal.dataset.justCompletedYear = '';
     if (wasNew && !fromAlbum) {
@@ -479,9 +592,14 @@
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `album-item ${found ? 'found' : 'locked'}`;
-      const iconSvg = window.PixelIcons.toSvg(found ? rec.icon : 'lock', 34);
+      const firstFoto = found && Array.isArray(rec.fotos) && rec.fotos.length > 0
+        ? (typeof rec.fotos[0] === 'string' ? rec.fotos[0] : rec.fotos[0].src)
+        : '';
+      const mediaHtml = firstFoto
+        ? `<div class="album-thumb"><img src="${encodeURI(firstFoto)}" alt="${rec.titulo}" loading="lazy" />${rec.fotos.length > 1 ? `<span class="album-photo-count">${rec.fotos.length} fotos</span>` : ''}</div>`
+        : `<div class="album-emoji">${window.PixelIcons.toSvg(found ? rec.icon : 'lock', 34)}</div>`;
       card.innerHTML = `
-        <div class="album-emoji">${iconSvg}</div>
+        ${mediaHtml}
         <div class="album-year">Año ${rec.anio}</div>
         <div class="album-name">${found ? rec.titulo : 'Por descubrir...'}</div>
       `;
@@ -729,12 +847,25 @@
       e.preventDefault();
     }
     if (k === 'escape') {
-      if (window.DominosGame && window.DominosGame.isOpen()) window.DominosGame.close();
+      if (!photoLightbox.classList.contains('hidden')) closeLightbox();
+      else if (window.DominosGame && window.DominosGame.isOpen()) window.DominosGame.close();
       else if (!memoryModal.classList.contains('hidden')) closeMemoryModal();
       else if (!albumModal.classList.contains('hidden')) albumModal.classList.add('hidden');
       else if (!mapModal.classList.contains('hidden')) mapModal.classList.add('hidden');
       else if (!letterModal.classList.contains('hidden')) letterModal.classList.add('hidden');
       return;
+    }
+    if (!memoryModal.classList.contains('hidden') && carousel.fotos.length > 1) {
+      if (k === 'arrowleft') {
+        window.AudioEngine.sfxBlip(false);
+        showCarouselSlide(carousel.index - 1);
+        return;
+      }
+      if (k === 'arrowright') {
+        window.AudioEngine.sfxBlip(true);
+        showCarouselSlide(carousel.index + 1);
+        return;
+      }
     }
     if (k === ' ' || k === 'enter' || k === 'e') {
       window.AudioEngine.unlock();

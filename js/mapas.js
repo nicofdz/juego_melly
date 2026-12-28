@@ -105,8 +105,10 @@ window.MAPAS = {
     ],
     recuerdos: [
       { id: 'a1_playa', x: 106, y: 224 },
-      { id: 'a1_instagram', x: 196, y: 392 },
-      { id: 'a1_familia', x: 584, y: 186 },
+      { id: 'a1_familia', x: 108, y: 342 },
+      { id: 'a1_instagram', x: 196, y: 406 },
+      { id: 'a1_trapi', x: 316, y: 214 },
+      { id: 'a1_mi_casa', x: 584, y: 184 },
       { id: 'a1_navidad', x: 565, y: 432 }
     ]
   },

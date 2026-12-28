@@ -407,6 +407,20 @@ window.PixelIcons = (function () {
       '............',
       '............',
       '............'
+    ],
+    flower: [
+      '....kkkk....',
+      '...kppppk...',
+      '.kkkpggpkkk.',
+      'kpppgyygpppk',
+      'kpppgyygpppk',
+      '.kkkpggpkkk.',
+      '...kpkkpk...',
+      '....keek....',
+      '..kkeekekk..',
+      '...keeeeek..',
+      '....keek....',
+      '.....kk.....'
     ]
   };
 

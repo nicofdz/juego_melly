@@ -122,8 +122,12 @@
   <div id="memory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="polaroid-title">
     <div class="polaroid-card">
       <div class="polaroid-ribbon" id="polaroid-badge">Año 1 • Recuerdo</div>
-      <div class="polaroid-photo-frame">
+      <div class="polaroid-photo-frame" id="polaroid-frame">
         <img id="polaroid-img" alt="Foto del recuerdo" class="hidden" />
+        <button type="button" id="btn-photo-prev" class="carousel-nav prev hidden" aria-label="Foto anterior">&lt;</button>
+        <button type="button" id="btn-photo-next" class="carousel-nav next hidden" aria-label="Foto siguiente">&gt;</button>
+        <div id="polaroid-counter" class="polaroid-counter hidden">1 / 1</div>
+        <div id="polaroid-photo-caption" class="polaroid-photo-caption hidden"></div>
         <div id="polaroid-placeholder" class="polaroid-placeholder">
           <div class="placeholder-icon" id="placeholder-icon"></div>
           <div class="placeholder-caption" id="placeholder-caption">Recuerdo desbloqueado</div>
@@ -219,6 +223,15 @@
       </div>
       <div id="dominos-controls" class="dominos-controls"></div>
       <button id="btn-dominos-next" class="btn-primary dominos-next-btn" disabled>Agrega salsa, queso y 2+ ingredientes</button>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PANTALLA COMPLETA PARA FOTOS -->
+  <div id="photo-lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Foto en tamaño completo">
+    <div class="lightbox-wrap">
+      <button type="button" id="btn-close-lightbox" class="close-x lightbox-close" aria-label="Cerrar vista ampliada">X</button>
+      <img id="lightbox-img" alt="Foto ampliada" />
+      <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
   </div>
 

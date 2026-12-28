@@ -50,7 +50,11 @@ Feliz quinto aniversario, mi vida. Que vengan muchísimos años, conciertos, via
       fecha: 'Verano 2022',
       lugar: 'En la playa, bajo las estrellas',
       icon: 'stars',
-      fotoBase: 'fotos/anio1_playa',
+      fotos: [
+        { src: 'fotos/2022/Noche_playa/1.JPG', caption: 'Noche en la playa (1/3)' },
+        { src: 'fotos/2022/Noche_playa/2.jpg', caption: 'Noche en la playa (2/3)' },
+        { src: 'fotos/2022/Noche_playa/3.jpg', caption: 'Noche en la playa (3/3)' }
+      ],
       titulo: 'Recostados viendo las estrellas',
       texto:
         'La primera vez que pasamos un momento realmente especial juntos. Nos quedamos hasta tarde recostados en la arena mirando las estrellas y fumando, sin saber todavía que ahí empezaba la historia más linda de mi vida.'
@@ -72,32 +76,94 @@ Feliz quinto aniversario, mi vida. Que vengan muchísimos años, conciertos, via
       fecha: '15/01/2022',
       lugar: "Domino's Pizza, Osorno",
       icon: 'pizza',
-      fotoBase: 'fotos/anio1_dominos',
+      fotos: [
+        { src: 'fotos/2022/Cita_osorno_dominos/1.JPG', caption: "Nuestra cita en Domino's (1/4)" },
+        { src: 'fotos/2022/Cita_osorno_dominos/2.jpg', caption: "Nuestra cita en Domino's (2/4)" },
+        { src: 'fotos/2022/Cita_osorno_dominos/3.jpg', caption: "Nuestra cita en Domino's (3/4)" },
+        { src: 'fotos/2022/Cita_osorno_dominos/4.jpg', caption: "Nuestra cita en Domino's (4/4)" }
+      ],
       titulo: "Domino's Pizza y el 'Sí'",
       texto:
         "Me animé a invitarte a salir a Osorno y fuimos al Domino's Pizza. Nos reímos, conversamos sin parar y al final me lancé y te pedí pololeo. ¡Dijiste que sí! Después caminamos de la mano felices antes de volver cada uno a su casa en bus."
+    },
+    a1_mi_casa: {
+      anio: 1,
+      etiqueta: 'Año 1 • Mi Casa',
+      fecha: '2022',
+      lugar: 'Tu primera vez en mi casa',
+      icon: 'house',
+      fotos: [
+        { src: 'fotos/2022/mi_casa/1.jpg', caption: 'En mi casa juntos (1/4)' },
+        { src: 'fotos/2022/mi_casa/2.jpg', caption: 'En mi casa juntos (2/4)' },
+        { src: 'fotos/2022/mi_casa/3.jpg', caption: 'En mi casa juntos (3/4)' },
+        { src: 'fotos/2022/mi_casa/4.jpg', caption: 'En mi casa juntos (4/4)' }
+      ],
+      titulo: 'Tu primera vez en mi casa',
+      texto:
+        'Llegaste por primera vez a mi casa, conociste a mis papás y dormimos juntos por primera vez. Desde ese día sentí que ya eras parte de mi familia y de mi mundo.'
     },
     a1_familia: {
       anio: 1,
       etiqueta: 'Año 1 • En Familia',
       fecha: '2022',
-      lugar: 'Casa y salida al mar',
+      lugar: 'Primera salida al mar con mi familia',
       icon: 'wave',
-      fotoBase: 'fotos/anio1_familia',
-      titulo: 'Mi casa, mis papás y un día en el mar',
+      fotos: [
+        { src: 'fotos/2022/primera_salida_con_mi_familia/1.jpg', caption: 'Salida al mar en familia (1/4)' },
+        { src: 'fotos/2022/primera_salida_con_mi_familia/2.jpg', caption: 'Salida al mar en familia (2/4)' },
+        { src: 'fotos/2022/primera_salida_con_mi_familia/3.jpg', caption: 'Salida al mar en familia (3/4)' },
+        { src: 'fotos/2022/primera_salida_con_mi_familia/4.JPG', caption: 'Salida al mar en familia (4/4)' }
+      ],
+      titulo: 'Un día en el mar con mi familia',
       texto:
-        'Llegaste por primera vez a mi casa, conociste a mis papás, dormimos juntos por primera vez y hasta nos fuimos al mar con mis papás y la familia de mi tía. Desde ahí ya eras parte de mi mundo.'
+        'Nuestra primera salida juntos al mar con mis papás y la familia de mi tía. Ver lo bien que encajaste con todos y disfrutar ese día contigo fue inolvidable.'
+    },
+    a1_trapi: {
+      anio: 1,
+      etiqueta: 'Año 1 • Paseo',
+      fecha: '2022',
+      lugar: 'Tarde en Trapi',
+      icon: 'flower',
+      fotos: [
+        { src: 'fotos/2022/Tarde_trapi/1.jpg', caption: 'Tarde en Trapi (1/3)' },
+        { src: 'fotos/2022/Tarde_trapi/2.jpg', caption: 'Tarde en Trapi (2/3)' },
+        { src: 'fotos/2022/Tarde_trapi/3.jpg', caption: 'Tarde en Trapi (3/3)' }
+      ],
+      titulo: 'Nuestra tarde en Trapi',
+      texto:
+        'Una tarde preciosa paseando juntos en Trapi. De esos momentos simples y felices del 2022 que uno guarda para siempre.'
     },
     a1_navidad: {
       anio: 1,
-      etiqueta: 'Año 1 • Fiestas',
+      etiqueta: 'Año 1 • Galería 2022 y Fiestas',
       fecha: '25/12/2022',
-      lugar: 'Primera Navidad y Año Nuevo',
+      lugar: 'Recuerdos del 2022 y Primera Navidad',
       icon: 'tree_xmas',
-      fotoBase: 'fotos/anio1_navidad',
-      titulo: 'Nuestra primera Navidad juntos',
+      fotos: [
+        { src: 'fotos/2022/recuerdos_2022/1_gillbert.jpg', caption: 'Gilbert (1/20)' },
+        { src: 'fotos/2022/recuerdos_2022/2_kuki.JPG', caption: 'Kuki (2/20)' },
+        { src: 'fotos/2022/recuerdos_2022/3.jpg', caption: 'Recuerdo 2022 (3/20)' },
+        { src: 'fotos/2022/recuerdos_2022/4.jpg', caption: 'Recuerdo 2022 (4/20)' },
+        { src: 'fotos/2022/recuerdos_2022/5.jpg', caption: 'Recuerdo 2022 (5/20)' },
+        { src: 'fotos/2022/recuerdos_2022/6.jpg', caption: 'Recuerdo 2022 (6/20)' },
+        { src: 'fotos/2022/recuerdos_2022/7.JPG', caption: 'Recuerdo 2022 (7/20)' },
+        { src: 'fotos/2022/recuerdos_2022/8.JPG', caption: 'Recuerdo 2022 (8/20)' },
+        { src: 'fotos/2022/recuerdos_2022/9.jpg', caption: 'Recuerdo 2022 (9/20)' },
+        { src: 'fotos/2022/recuerdos_2022/10.jpg', caption: 'Recuerdo 2022 (10/20)' },
+        { src: 'fotos/2022/recuerdos_2022/11.JPG', caption: 'Recuerdo 2022 (11/20)' },
+        { src: 'fotos/2022/recuerdos_2022/12.jpg', caption: 'Recuerdo 2022 (12/20)' },
+        { src: 'fotos/2022/recuerdos_2022/13.jpg', caption: 'Recuerdo 2022 (13/20)' },
+        { src: 'fotos/2022/recuerdos_2022/14.jpg', caption: 'Recuerdo 2022 (14/20)' },
+        { src: 'fotos/2022/recuerdos_2022/15.jpg', caption: 'Recuerdo 2022 (15/20)' },
+        { src: 'fotos/2022/recuerdos_2022/16.jpg', caption: 'Recuerdo 2022 (16/20)' },
+        { src: 'fotos/2022/recuerdos_2022/17.jpg', caption: 'Recuerdo 2022 (17/20)' },
+        { src: 'fotos/2022/recuerdos_2022/18.jpg', caption: 'Recuerdo 2022 (18/20)' },
+        { src: 'fotos/2022/recuerdos_2022/19.jpg', caption: 'Recuerdo 2022 (19/20)' },
+        { src: 'fotos/2022/recuerdos_2022/20.JPG', caption: 'Recuerdo 2022 (20/20)' }
+      ],
+      titulo: 'Nuestros recuerdos del 2022 y primera Navidad',
       texto:
-        'Cerramos nuestro primer año celebrando nuestra primera Navidad y Año Nuevo juntos. El primero de muchos brindis deseando seguir de la mano.'
+        'Desliza para recorrer 20 momentos inolvidables de nuestro primer año juntos (¡con Gilbert y Kuki incluidos!) hasta cerrar celebrando nuestra primera Navidad y Año Nuevo de la mano.'
     },
 
     // ==================== AÑO 2 (2023) ====================
